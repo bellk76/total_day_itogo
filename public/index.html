@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Тотал игрового дня — Фонбет</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <main class="wrap">
+      <header class="top">
+        <div>
+          <h1>Тотал игрового дня <span class="sub">Фонбет · НХЛ / КХЛ</span></h1>
+          <p class="hint">Кэфы с неофициального JSON Фонбета. Обновляется при старте и раз в час.</p>
+        </div>
+        <div class="controls">
+          <button id="refresh" class="btn">Обновить данные</button>
+          <span id="status" class="status"></span>
+        </div>
+      </header>
+
+      <div id="error" class="error" hidden></div>
+      <div id="app" class="grid"></div>
+      <div id="history"></div>
+    </main>
+    <script src="/app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,6 @@
+﻿# CLI-выгрузка (fetch-total-day.mjs)
+/total-day.json
+
+# Системные файлы
+Thumbs.db
+.DS_Store

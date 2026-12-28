@@ -1,0 +1,762 @@
+{
+  "updatedAt": "2026-12-28T20:27:51.457Z",
+  "records": {
+    "КХЛ|2026-12-29": {
+      "id": 71164522,
+      "league": "КХЛ",
+      "leagueFull": "Фонбет КХЛ. Регулярный сезон",
+      "date": "2026-12-29",
+      "start": "2026-12-29T13:30:00.000Z",
+      "matchesCount": "4 матча",
+      "matches": [
+        {
+          "id": 71105413,
+          "home": "Авангард",
+          "away": "Нефтехимик",
+          "start": "2026-12-29T13:30:00.000Z",
+          "total": {
+            "line": "5",
+            "over": 1.75,
+            "under": 2
+          },
+          "status": "upcoming",
+          "score": null,
+          "timer": null
+        },
+        {
+          "id": 71105425,
+          "home": "Барыс",
+          "away": "Динамо Москва",
+          "start": "2026-12-29T14:00:00.000Z",
+          "total": {
+            "line": "5",
+            "over": 1.98,
+            "under": 1.78
+          },
+          "status": "upcoming",
+          "score": null,
+          "timer": null
+        },
+        {
+          "id": 71105451,
+          "home": "ЦСКА",
+          "away": "Спартак",
+          "start": "2026-12-29T16:30:00.000Z",
+          "total": {
+            "line": "4.5",
+            "over": 1.8,
+            "under": 2
+          },
+          "status": "upcoming",
+          "score": null,
+          "timer": null
+        },
+        {
+          "id": 71105442,
+          "home": "СКА",
+          "away": "Шанхай Дрэгонс",
+          "start": "2026-12-29T16:30:00.000Z",
+          "total": {
+            "line": "5.5",
+            "over": 1.85,
+            "under": 1.95
+          },
+          "status": "upcoming",
+          "score": null,
+          "timer": null
+        }
+      ],
+      "outcome": {
+        "home": 1.4,
+        "draw": 10,
+        "away": 3.75
+      },
+      "doubleChance": {
+        "homeOrDraw": 1.23,
+        "drawOrAway": 2.75
+      },
+      "totals": [
+        {
+          "line": "17.5",
+          "over": 1.25,
+          "under": 3.55,
+          "main": false
+        },
+        {
+          "line": "18.5",
+          "over": 1.37,
+          "under": 2.85,
+          "main": false
+        },
+        {
+          "line": "19.5",
+          "over": 1.55,
+          "under": 2.3,
+          "main": false
+        },
+        {
+          "line": "20.5",
+          "over": 1.77,
+          "under": 1.93,
+          "main": true
+        },
+        {
+          "line": "21.5",
+          "over": 2.1,
+          "under": 1.65,
+          "main": false
+        },
+        {
+          "line": "22.5",
+          "over": 2.52,
+          "under": 1.46,
+          "main": false
+        },
+        {
+          "line": "23.5",
+          "over": 3.2,
+          "under": 1.3,
+          "main": false
+        }
+      ],
+      "updatedAt": "2026-12-28T20:27:51.457Z",
+      "snapshots": [
+        {
+          "at": "2026-12-28T20:25:21.100Z",
+          "totals": [
+            {
+              "line": "17.5",
+              "over": 1.25,
+              "under": 3.55,
+              "main": false
+            },
+            {
+              "line": "18.5",
+              "over": 1.37,
+              "under": 2.85,
+              "main": false
+            },
+            {
+              "line": "19.5",
+              "over": 1.55,
+              "under": 2.3,
+              "main": false
+            },
+            {
+              "line": "20.5",
+              "over": 1.77,
+              "under": 1.93,
+              "main": true
+            },
+            {
+              "line": "21.5",
+              "over": 2.1,
+              "under": 1.65,
+              "main": false
+            },
+            {
+              "line": "22.5",
+              "over": 2.52,
+              "under": 1.46,
+              "main": false
+            },
+            {
+              "line": "23.5",
+              "over": 3.2,
+              "under": 1.3,
+              "main": false
+            }
+          ],
+          "outcome": {
+            "home": 1.4,
+            "draw": 10,
+            "away": 3.75
+          },
+          "doubleChance": {
+            "homeOrDraw": 1.23,
+            "drawOrAway": 2.75
+          }
+        }
+      ]
+    },
+    "НХЛ|2026-12-21": {
+      "league": "НХЛ",
+      "leagueFull": "НХЛ. Регулярный сезон",
+      "date": "2026-12-21",
+      "matchesCount": "5 матчей",
+      "matches": [
+        {
+          "home": "Торонто",
+          "away": "Вашингтон",
+          "hs": 0,
+          "as": 3,
+          "outcome": "REG",
+          "regTotal": 3
+        },
+        {
+          "home": "Флорида",
+          "away": "Сент-Луис",
+          "hs": 5,
+          "as": 7,
+          "outcome": "REG",
+          "regTotal": 12
+        },
+        {
+          "home": "Филадельфия",
+          "away": "Коламбус",
+          "hs": 3,
+          "as": 4,
+          "outcome": "OT",
+          "regTotal": 6
+        },
+        {
+          "home": "Ванкувер",
+          "away": "Юта",
+          "hs": 5,
+          "as": 1,
+          "outcome": "REG",
+          "regTotal": 6
+        },
+        {
+          "home": "Вегас",
+          "away": "Каролина",
+          "hs": 4,
+          "as": 1,
+          "outcome": "REG",
+          "regTotal": 5
+        }
+      ],
+      "actualTotal": 32,
+      "backfilled": true,
+      "updatedAt": "2026-12-28T19:42:51.147Z"
+    },
+    "НХЛ|2026-12-22": {
+      "league": "НХЛ",
+      "leagueFull": "НХЛ. Регулярный сезон",
+      "date": "2026-12-22",
+      "matchesCount": "11 матчей",
+      "matches": [
+        {
+          "home": "Тампа-Бэй",
+          "away": "Сент-Луис",
+          "hs": 1,
+          "as": 2,
+          "outcome": "SO",
+          "regTotal": 2
+        },
+        {
+          "home": "Айлендерс",
+          "away": "Бостон",
+          "hs": 5,
+          "as": 2,
+          "outcome": "REG",
+          "regTotal": 7
+        },
+        {
+          "home": "Рейнджерс",
+          "away": "Нью-Джерси",
+          "hs": 3,
+          "as": 2,
+          "outcome": "REG",
+          "regTotal": 5
+        },
+        {
+          "home": "Питтсбург",
+          "away": "Баффало",
+          "hs": 3,
+          "as": 4,
+          "outcome": "REG",
+          "regTotal": 7
+        },
+        {
+          "home": "Коламбус",
+          "away": "Монреаль",
+          "hs": 4,
+          "as": 3,
+          "outcome": "OT",
+          "regTotal": 6
+        },
+        {
+          "home": "Детройт",
+          "away": "Торонто",
+          "hs": 6,
+          "as": 3,
+          "outcome": "REG",
+          "regTotal": 9
+        },
+        {
+          "home": "Нэшвилл",
+          "away": "Виннипег",
+          "hs": 2,
+          "as": 3,
+          "outcome": "SO",
+          "regTotal": 4
+        },
+        {
+          "home": "Даллас",
+          "away": "Калгари",
+          "hs": 5,
+          "as": 2,
+          "outcome": "REG",
+          "regTotal": 7
+        },
+        {
+          "home": "Миннесота",
+          "away": "Лос-Анджелес",
+          "hs": 3,
+          "as": 9,
+          "outcome": "REG",
+          "regTotal": 12
+        },
+        {
+          "home": "Анахайм",
+          "away": "Вегас",
+          "hs": 3,
+          "as": 1,
+          "outcome": "REG",
+          "regTotal": 4
+        },
+        {
+          "home": "Сиэтл",
+          "away": "Сан-Хосе",
+          "hs": 2,
+          "as": 5,
+          "outcome": "REG",
+          "regTotal": 7
+        }
+      ],
+      "actualTotal": 70,
+      "backfilled": true,
+      "updatedAt": "2026-12-28T19:42:51.147Z"
+    },
+    "НХЛ|2026-12-26": {
+      "league": "НХЛ",
+      "leagueFull": "НХЛ. Регулярный сезон",
+      "date": "2026-12-26",
+      "matchesCount": "11 матчей",
+      "matches": [
+        {
+          "home": "Флорида",
+          "away": "Тампа-Бэй",
+          "hs": 4,
+          "as": 1,
+          "outcome": "REG",
+          "regTotal": 5
+        },
+        {
+          "home": "Бостон",
+          "away": "Айлендерс",
+          "hs": 5,
+          "as": 2,
+          "outcome": "REG",
+          "regTotal": 7
+        },
+        {
+          "home": "Баффало",
+          "away": "Нью-Джерси",
+          "hs": 5,
+          "as": 1,
+          "outcome": "REG",
+          "regTotal": 6
+        },
+        {
+          "home": "Монреаль",
+          "away": "Торонто",
+          "hs": 3,
+          "as": 2,
+          "outcome": "OT",
+          "regTotal": 4
+        },
+        {
+          "home": "Каролина",
+          "away": "Питтсбург",
+          "hs": 8,
+          "as": 2,
+          "outcome": "REG",
+          "regTotal": 10
+        },
+        {
+          "home": "Нэшвилл",
+          "away": "Детройт",
+          "hs": 3,
+          "as": 1,
+          "outcome": "REG",
+          "regTotal": 4
+        },
+        {
+          "home": "Миннесота",
+          "away": "Виннипег",
+          "hs": 2,
+          "as": 3,
+          "outcome": "REG",
+          "regTotal": 5
+        },
+        {
+          "home": "Вашингтон",
+          "away": "Коламбус",
+          "hs": 6,
+          "as": 4,
+          "outcome": "REG",
+          "regTotal": 10
+        },
+        {
+          "home": "Калгари",
+          "away": "Ванкувер",
+          "hs": 2,
+          "as": 1,
+          "outcome": "REG",
+          "regTotal": 3
+        },
+        {
+          "home": "Лос-Анджелес",
+          "away": "Юта",
+          "hs": 4,
+          "as": 0,
+          "outcome": "REG",
+          "regTotal": 4
+        },
+        {
+          "home": "Сан-Хосе",
+          "away": "Вегас",
+          "hs": 4,
+          "as": 3,
+          "outcome": "SO",
+          "regTotal": 6
+        }
+      ],
+      "actualTotal": 64,
+      "backfilled": true,
+      "updatedAt": "2026-12-28T19:42:51.147Z"
+    },
+    "НХЛ|2026-12-27": {
+      "league": "НХЛ",
+      "leagueFull": "НХЛ. Регулярный сезон",
+      "date": "2026-12-27",
+      "matchesCount": "7 матчей",
+      "matches": [
+        {
+          "home": "Чикаго",
+          "away": "Филадельфия",
+          "hs": 3,
+          "as": 1,
+          "outcome": "REG",
+          "regTotal": 4
+        },
+        {
+          "home": "Сент-Луис",
+          "away": "Рейнджерс",
+          "hs": 2,
+          "as": 4,
+          "outcome": "REG",
+          "regTotal": 6
+        },
+        {
+          "home": "Коламбус",
+          "away": "Эдмонтон",
+          "hs": 3,
+          "as": 4,
+          "outcome": "OT",
+          "regTotal": 6
+        },
+        {
+          "home": "Монреаль",
+          "away": "Даллас",
+          "hs": 3,
+          "as": 2,
+          "outcome": "OT",
+          "regTotal": 4
+        },
+        {
+          "home": "Нью-Джерси",
+          "away": "Бостон",
+          "hs": 1,
+          "as": 4,
+          "outcome": "REG",
+          "regTotal": 5
+        },
+        {
+          "home": "Айлендерс",
+          "away": "Оттава",
+          "hs": 2,
+          "as": 1,
+          "outcome": "REG",
+          "regTotal": 3
+        },
+        {
+          "home": "Анахайм",
+          "away": "Колорадо",
+          "hs": 4,
+          "as": 3,
+          "outcome": "REG",
+          "regTotal": 7
+        }
+      ],
+      "actualTotal": 35,
+      "backfilled": true,
+      "updatedAt": "2026-12-28T19:42:51.147Z"
+    },
+    "КХЛ|2026-12-27": {
+      "league": "КХЛ",
+      "leagueFull": "Фонбет КХЛ. Регулярный сезон",
+      "date": "2026-12-27",
+      "matchesCount": "3 матча",
+      "matches": [
+        {
+          "home": "СКА",
+          "away": "Драконы",
+          "hs": 3,
+          "as": 2,
+          "outcome": "REG",
+          "regTotal": 5
+        },
+        {
+          "home": "Авангард",
+          "away": "Динамо М",
+          "hs": 2,
+          "as": 1,
+          "outcome": "SO",
+          "regTotal": 2
+        },
+        {
+          "home": "Трактор",
+          "away": "Нефтехимик",
+          "hs": 4,
+          "as": 1,
+          "outcome": "REG",
+          "regTotal": 5
+        }
+      ],
+      "actualTotal": 12,
+      "backfilled": true,
+      "updatedAt": "2026-12-28T19:42:51.147Z"
+    },
+    "КХЛ|2026-12-26": {
+      "league": "КХЛ",
+      "leagueFull": "Фонбет КХЛ. Регулярный сезон",
+      "date": "2026-12-26",
+      "matchesCount": "4 матча",
+      "matches": [
+        {
+          "home": "Северсталь",
+          "away": "ЦСКА",
+          "hs": 3,
+          "as": 2,
+          "outcome": "REG",
+          "regTotal": 5
+        },
+        {
+          "home": "Локомотив",
+          "away": "Спартак",
+          "hs": 0,
+          "as": 4,
+          "outcome": "REG",
+          "regTotal": 4
+        },
+        {
+          "home": "Лада",
+          "away": "Торпедо",
+          "hs": 3,
+          "as": 2,
+          "outcome": "REG",
+          "regTotal": 5
+        },
+        {
+          "home": "Салават Юлаев",
+          "away": "Автомобилист",
+          "hs": 3,
+          "as": 2,
+          "outcome": "SO",
+          "regTotal": 4
+        }
+      ],
+      "actualTotal": 18,
+      "backfilled": true,
+      "updatedAt": "2026-12-28T19:42:51.147Z"
+    },
+    "КХЛ|2026-12-25": {
+      "league": "КХЛ",
+      "leagueFull": "Фонбет КХЛ. Регулярный сезон",
+      "date": "2026-12-25",
+      "matchesCount": "3 матча",
+      "matches": [
+        {
+          "home": "Нефтехимик",
+          "away": "Ак Барс",
+          "hs": 2,
+          "as": 6,
+          "outcome": "REG",
+          "regTotal": 8
+        },
+        {
+          "home": "Барыс",
+          "away": "Трактор",
+          "hs": 2,
+          "as": 5,
+          "outcome": "REG",
+          "regTotal": 7
+        },
+        {
+          "home": "Металлург Мг",
+          "away": "Авангард",
+          "hs": 1,
+          "as": 4,
+          "outcome": "REG",
+          "regTotal": 5
+        }
+      ],
+      "actualTotal": 20,
+      "backfilled": true,
+      "updatedAt": "2026-12-28T19:42:51.147Z"
+    },
+    "НХЛ|2026-12-28": {
+      "league": "НХЛ",
+      "leagueFull": "НХЛ. Регулярный сезон",
+      "date": "2026-12-28",
+      "start": "2026-12-28T19:00:00.000Z",
+      "matchesCount": "7 матчей",
+      "matches": [
+        {
+          "home": "Миннесота",
+          "away": "Вегас",
+          "start": "2026-12-28T19:00:00.000Z",
+          "status": "live",
+          "score": {
+            "home": 2,
+            "away": 0
+          },
+          "timer": "32:58",
+          "total": {
+            "line": "5.5",
+            "over": 1.67,
+            "under": 2.2
+          }
+        },
+        {
+          "home": "Баффало",
+          "away": "Детройт",
+          "start": "2026-12-29T00:00:00.000Z",
+          "status": "upcoming",
+          "score": null,
+          "timer": null,
+          "total": {
+            "line": "5.5",
+            "over": 1.65,
+            "under": 2.25
+          }
+        },
+        {
+          "home": "Каролина",
+          "away": "Тампа-Бэй",
+          "start": "2026-12-29T00:00:00.000Z",
+          "status": "upcoming",
+          "score": null,
+          "timer": null,
+          "total": {
+            "line": "5.5",
+            "over": 1.75,
+            "under": 2.1
+          }
+        },
+        {
+          "home": "Флорида",
+          "away": "Нэшвилл",
+          "start": "2026-12-29T00:00:00.000Z",
+          "status": "upcoming",
+          "score": null,
+          "timer": null,
+          "total": {
+            "line": "6.5",
+            "over": 2.25,
+            "under": 1.65
+          }
+        },
+        {
+          "home": "Вашингтон",
+          "away": "Эдмонтон",
+          "start": "2026-12-29T00:00:00.000Z",
+          "status": "upcoming",
+          "score": null,
+          "timer": null,
+          "total": {
+            "line": "5.5",
+            "over": 1.68,
+            "under": 2.18
+          }
+        },
+        {
+          "home": "Виннипег",
+          "away": "Сан-Хосе",
+          "start": "2026-12-29T00:00:00.000Z",
+          "status": "upcoming",
+          "score": null,
+          "timer": null,
+          "total": {
+            "line": "6.5",
+            "over": 2.2,
+            "under": 1.67
+          }
+        },
+        {
+          "home": "Ванкувер",
+          "away": "Лос-Анджелес",
+          "start": "2026-12-29T02:30:00.000Z",
+          "status": "upcoming",
+          "score": null,
+          "timer": null,
+          "total": {
+            "line": "5.5",
+            "over": 1.65,
+            "under": 2.25
+          }
+        }
+      ],
+      "outcome": {
+        "home": 1.55,
+        "draw": 15,
+        "away": 2.65
+      },
+      "doubleChance": {
+        "homeOrDraw": 1.42,
+        "drawOrAway": 2.3
+      },
+      "totals": [
+        {
+          "line": "39.5",
+          "over": 1.43,
+          "under": 2.65
+        },
+        {
+          "line": "40.5",
+          "over": 1.55,
+          "under": 2.3
+        },
+        {
+          "line": "41.5",
+          "over": 1.72,
+          "under": 2
+        },
+        {
+          "line": "42.5",
+          "over": 1.93,
+          "under": 1.77
+        },
+        {
+          "line": "43.5",
+          "over": 2.2,
+          "under": 1.6
+        },
+        {
+          "line": "44.5",
+          "over": 2.35,
+          "under": 1.52
+        },
+        {
+          "line": "45.5",
+          "over": 2.55,
+          "under": 1.45
+        }
+      ],
+      "updatedAt": "2026-12-28T19:48:20.547Z"
+    }
+  }
+}
