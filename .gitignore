@@ -7,6 +7,9 @@ data/*.bak.json
 # Лог сервера
 data/server.log
 
+# Временные файлы проверок
+tmp-*
+
 # Системные файлы
 Thumbs.db
 .DS_Store
