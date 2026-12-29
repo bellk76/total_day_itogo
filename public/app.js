@@ -1,8 +1,11 @@
 const app = document.getElementById('app')
 const historyEl = document.getElementById('history')
+const statsEl = document.getElementById('stats')
 const btn = document.getElementById('refresh')
 const statusEl = document.getElementById('status')
+const staleEl = document.getElementById('stale')
 const errorEl = document.getElementById('error')
+const themeBtn = document.getElementById('theme')
 const progressEl = document.getElementById('progress')
 const progressFill = document.getElementById('progressFill')
 const progressStep = document.getElementById('progressStep')
@@ -13,6 +16,21 @@ const PROGRESS_POLL_ACTIVE_MS = 400 // опрос прогресса, пока �
 const PROGRESS_POLL_IDLE_MS = 2500 // редкий опрос в покое (вдруг сервер сам запустил обновление)
 const PROGRESS_DONE_VISIBLE_MS = 15000 // сколько держать «Готово» после завершения
 
+// ---------- Тема ----------
+const THEME_KEY = 'td-theme'
+function applyTheme(dark) {
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+  themeBtn.textContent = dark ? '☀️' : '🌙'
+  themeBtn.title = dark ? 'Светлая тема' : 'Тёмная тема'
+}
+themeBtn.addEventListener('click', () => {
+  const dark = document.documentElement.dataset.theme !== 'dark'
+  localStorage.setItem(THEME_KEY, dark ? 'dark' : 'light')
+  applyTheme(dark)
+})
+applyTheme(localStorage.getItem(THEME_KEY) === 'dark')
+
+// ---------- Прогресс обновления ----------
 let progressTimer = null
 let progressHideTimer = null
 
@@ -66,6 +84,7 @@ function startProgressPolling() {
   progressTimer = setTimeout(pollProgress, 0)
 }
 
+// ---------- Форматирование ----------
 function fmtTime(iso) {
   return new Date(iso).toLocaleString('ru-RU', {
     timeZone: 'Europe/Moscow',
@@ -96,8 +115,12 @@ function goals(n) {
   return 'голов'
 }
 
-// Базовый тотал: линия, где кэфы Больше/Меньше ближе всего друг к другу
-// (это то, что Фонбет показывает по умолчанию как «Тотал»).
+function pct(v, digits = 1) {
+  return typeof v === 'number' ? (v * 100).toFixed(digits) + '%' : '—'
+}
+
+// ---------- Расчёт линий ----------
+// Базовый тотал: линия, где кэфы Больше/Меньше ближе всего друг к другу.
 function balancedTotal(r) {
   let best = null
   let bestDiff = Infinity
@@ -124,10 +147,11 @@ function maxTotal(r) {
   return best
 }
 
+// ---------- Карточка игрового дня ----------
 function rowCard(r) {
   const balanced = balancedTotal(r)
   const max = maxTotal(r)
-  const totals = r.totals
+  const totals = (r.totals ?? [])
     .map((t) => {
       const isMain = t === balanced
       const isMax = t === max
@@ -197,6 +221,7 @@ function rowCard(r) {
   </article>`
 }
 
+// ---------- Главные карточки ----------
 function render(data) {
   if (data.error) {
     errorEl.textContent = 'Ошибка: ' + data.error
@@ -209,6 +234,16 @@ function render(data) {
     ? `Обновлено ${fmtTime(data.updatedAt)} · накоплено записей: ${data.total}`
     : 'Данных пока нет'
 
+  // Бейдж «данные устарели».
+  const m = data.staleMinutes
+  if (m == null || m < 60) {
+    staleEl.hidden = true
+  } else {
+    staleEl.hidden = false
+    const h = Math.floor(m / 60)
+    staleEl.textContent = `⚠ данные устарели: ${h} ч ${m % 60} мин`
+  }
+
   if (!data.rows || data.rows.length === 0) {
     app.innerHTML = '<p class="empty">Нет событий «тотал игрового дня» на сегодня/завтра.</p>'
     return
@@ -216,6 +251,7 @@ function render(data) {
   app.innerHTML = data.rows.map(rowCard).join('')
 }
 
+// ---------- История ----------
 async function renderHistory() {
   let data
   try {
@@ -290,6 +326,183 @@ async function renderHistory() {
   </section>`
 }
 
+// ---------- Статистика и график ----------
+function buildStats(stats, bankroll, snapDays) {
+  if (!stats || (!stats.days.length && !stats.total)) {
+    return '<section class="stats"><h2>Статистика</h2><p class="caption">Пока нет зафиксированных дней со ставкой — статистика накопится после первого рассчитанного дня.</p></section>'
+  }
+
+  const cards = [
+    { label: 'Дней с линией', value: stats.total, cls: '' },
+    { label: 'Выиграла', value: stats.wins, cls: 'win' },
+    { label: 'Проиграла', value: stats.losses, cls: 'lost' },
+    { label: 'Процент', value: pct(stats.winRate), cls: '' },
+    { label: 'Ср. запас (линия − итог)', value: stats.avgMargin != null ? stats.avgMargin : '—', cls: '' },
+    { label: 'Ср. итог дня', value: stats.avgActualTotal != null ? stats.avgActualTotal : '—', cls: '' },
+    { label: 'Прибыль (флэт)', value: bankroll.profit > 0 ? `+${bankroll.profit}` : bankroll.profit, cls: bankroll.profit > 0 ? 'win' : bankroll.profit < 0 ? 'lost' : '' },
+    { label: 'ROI (к обороту)', value: bankroll.bets ? bankroll.roi + '%' : '—', cls: bankroll.profit > 0 ? 'win' : bankroll.profit < 0 ? 'lost' : '' },
+    { label: 'Макс. просадка', value: bankroll.bets ? bankroll.maxDrawdown + '%' : '—', cls: '' },
+  ]
+  const cardsHtml = cards.map((c) => `<div class="stat ${c.cls}"><span>${c.label}</span><b>${c.value}</b></div>`).join('')
+
+  const bankrollHtml = `
+    <div class="bankroll">
+      Эмуляция флэта: старт <b>${bankroll.startBank}</b> · ставка <b>${bankroll.stake}</b> · ставок <b>${bankroll.bets}</b> ·
+      итог <b>${bankroll.final}</b> (<span class="${bankroll.profit > 0 ? 'pos' : bankroll.profit < 0 ? 'neg' : ''}">${bankroll.profit > 0 ? '+' : ''}${bankroll.profit}</span>)
+    </div>`
+
+  const chartOpts = snapDays
+    .map((e) => `<option value="${e.date}">${e.date} · ${e.league}</option>`)
+    .join('')
+  const chartHtml = snapDays.length
+    ? `<div class="chart-block">
+        <label class="chart-label">Движение линии по снимкам:
+          <select id="chartDay">${chartOpts}</select>
+        </label>
+        <canvas id="lineChart" width="800" height="240"></canvas>
+        <div class="chart-legend">
+          <span><i class="dot dot-max"></i> линия стратегии (max)</span>
+          <span><i class="dot dot-base"></i> базовая линия</span>
+        </div>
+      </div>`
+    : ''
+
+  const rows = stats.days
+    .slice()
+    .reverse()
+    .map((d) => {
+      const res = d.won === true ? '<span class="bet-status won">✓</span>' : d.won === false ? '<span class="bet-status lost">✗</span>' : '<span class="bet-status pending">…</span>'
+      return `<tr>
+        <td>${d.date}</td>
+        <td>${d.league}</td>
+        <td>М ${d.maxLine} @ ${odds(d.underOdds)}</td>
+        <td>${d.actualTotal ?? '—'}</td>
+        <td>${res}</td>
+      </tr>`
+    })
+    .join('')
+
+  return `<section class="stats">
+    <h2>Статистика · «тотал меньше максимума»</h2>
+    <div class="stats-grid">${cardsHtml}</div>
+    ${bankrollHtml}
+    ${chartHtml}
+    <table class="stats-table">
+      <thead><tr><th>Дата</th><th>Лига</th><th>Ставка</th><th>Итог</th><th>Результат</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+  </section>`
+}
+
+function drawChart(canvas, snapDays, date) {
+  const ctx = canvas.getContext('2d')
+  ctx.clearRect(0, 0, canvas.width, canvas.height)
+  const e = snapDays.find((x) => x.date === date)
+  if (!e) return
+  const snaps = e.snapshots ?? []
+  if (!snaps.length) return
+
+  const series = [
+    { label: 'max', color: '#b45309', pts: [] },
+    { label: 'base', color: '#2563eb', pts: [] },
+  ]
+  for (const s of snaps) {
+    const t = Date.parse(s.at)
+    const mx = maxTotal({ totals: s.totals })
+    const bs = balancedTotal({ totals: s.totals })
+    if (mx) series[0].pts.push({ t, v: Number(mx.line) })
+    if (bs) series[1].pts.push({ t, v: Number(bs.line) })
+  }
+
+  const allPts = series.flatMap((s) => s.pts)
+  if (!allPts.length) return
+  const tMin = Math.min(...allPts.map((p) => p.t))
+  const tMax = Math.max(...allPts.map((p) => p.t))
+  const vMin = Math.min(...allPts.map((p) => p.v)) - 0.5
+  const vMax = Math.max(...allPts.map((p) => p.v)) + 0.5
+  const PAD = { l: 44, r: 12, t: 12, b: 28 }
+  const W = canvas.width - PAD.l - PAD.r
+  const H = canvas.height - PAD.t - PAD.b
+
+  const x = (t) => PAD.l + (tMax === tMin ? 0.5 : (t - tMin) / (tMax - tMin)) * W
+  const y = (v) => PAD.t + (1 - (v - vMin) / (vMax - vMin)) * H
+
+  // сетка + ось Y
+  ctx.strokeStyle = 'rgba(128,128,128,0.25)'
+  ctx.fillStyle = '#9ca3af'
+  ctx.font = '11px system-ui'
+  ctx.textAlign = 'right'
+  const steps = 4
+  for (let i = 0; i <= steps; i++) {
+    const v = vMin + ((vMax - vMin) * i) / steps
+    const yy = y(v)
+    ctx.beginPath()
+    ctx.moveTo(PAD.l, yy)
+    ctx.lineTo(PAD.l + W, yy)
+    ctx.stroke()
+    ctx.fillText(v.toFixed(1), PAD.l - 6, yy + 4)
+  }
+
+  // серии
+  let anyDrawn = false
+  for (const s of series) {
+    if (s.pts.length < 2) continue
+    anyDrawn = true
+    ctx.strokeStyle = s.color
+    ctx.lineWidth = 2
+    ctx.beginPath()
+    s.pts.forEach((p, i) => (i ? ctx.lineTo(x(p.t), y(p.v)) : ctx.moveTo(x(p.t), y(p.v))))
+    ctx.stroke()
+    for (const p of s.pts) {
+      ctx.fillStyle = s.color
+      ctx.beginPath()
+      ctx.arc(x(p.t), y(p.v), 3.5, 0, Math.PI * 2)
+      ctx.fill()
+    }
+  }
+  // если точек мало — нарисовать одиночные маркеры
+  if (!anyDrawn) {
+    for (const s of series) {
+      for (const p of s.pts) {
+        ctx.fillStyle = s.color
+        ctx.beginPath()
+        ctx.arc(x(p.t), y(p.v), 4, 0, Math.PI * 2)
+        ctx.fill()
+      }
+    }
+  }
+
+  // подпись времени
+  ctx.textAlign = 'center'
+  if (snaps.length && tMax !== tMin) {
+    ctx.fillStyle = '#9ca3af'
+    ctx.fillText(fmtTime(new Date(tMin).toISOString()), PAD.l, canvas.height - 8)
+    ctx.fillText(fmtTime(new Date(tMax).toISOString()), PAD.l + W, canvas.height - 8)
+  }
+}
+
+function bindChart(snapDays) {
+  const select = document.getElementById('chartDay')
+  const canvas = document.getElementById('lineChart')
+  if (!select || !canvas) return
+  select.onchange = () => drawChart(canvas, snapDays, select.value)
+  drawChart(canvas, snapDays, select.value)
+}
+
+async function renderStats() {
+  try {
+    const [sRes, hRes] = await Promise.all([fetch('/api/stats'), fetch('/api/history')])
+    const s = await sRes.json()
+    const h = await hRes.json()
+    const snapDays = (h.history ?? []).filter((e) => (e.snapshots ?? []).length)
+    statsEl.innerHTML = buildStats(s.stats, s.bankroll, snapDays)
+    bindChart(snapDays)
+  } catch {
+    statsEl.innerHTML = ''
+  }
+}
+
+// ---------- Загрузка / обновление ----------
 async function load() {
   try {
     const res = await fetch('/api/total-day')
@@ -299,6 +512,7 @@ async function load() {
     errorEl.hidden = false
   }
   renderHistory()
+  renderStats()
 }
 
 async function refresh() {
@@ -318,6 +532,7 @@ async function refresh() {
     btn.textContent = 'Обновить данные'
   }
   renderHistory()
+  renderStats()
 }
 
 btn.addEventListener('click', refresh)

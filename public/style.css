@@ -508,3 +508,298 @@ h1 .sub {
   padding: 1px 5px;
   margin-left: 6px;
 }
+
+/* ---------- Управление: тема и устаревание ---------- */
+.controls-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.btn.theme {
+  width: 42px;
+  padding: 10px 0;
+  text-align: center;
+  background: #eef2ff;
+  color: #3730a3;
+}
+
+.stale {
+  font-size: 12px;
+  color: #b45309;
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  border-radius: 6px;
+  padding: 2px 8px;
+}
+
+/* ---------- Статистика ---------- */
+.stats {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 16px;
+  margin-top: 20px;
+}
+
+.stats h2 {
+  margin: 0 0 14px;
+  font-size: 18px;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.stat {
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 12px;
+  text-align: center;
+}
+
+.stat span {
+  display: block;
+  font-size: 12px;
+  color: #6b7280;
+  margin-bottom: 6px;
+}
+
+.stat b {
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.stat.win b {
+  color: #16a34a;
+}
+
+.stat.lost b {
+  color: #dc2626;
+}
+
+.bankroll {
+  font-size: 13px;
+  color: #374151;
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+}
+
+.bankroll b {
+  font-weight: 700;
+}
+
+.bankroll .pos {
+  color: #16a34a;
+  font-weight: 700;
+}
+
+.bankroll .neg {
+  color: #dc2626;
+  font-weight: 700;
+}
+
+.chart-block {
+  margin-bottom: 14px;
+}
+
+.chart-label {
+  display: block;
+  font-size: 13px;
+  color: #374151;
+  margin-bottom: 8px;
+}
+
+.chart-label select {
+  font: inherit;
+  padding: 4px 8px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  background: #fff;
+  color: inherit;
+}
+
+#lineChart {
+  width: 100%;
+  height: auto;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.chart-legend {
+  display: flex;
+  gap: 18px;
+  font-size: 12px;
+  color: #6b7280;
+  margin-top: 6px;
+}
+
+.chart-legend .dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 5px;
+  vertical-align: -1px;
+}
+
+.dot-max {
+  background: #b45309;
+}
+
+.dot-base {
+  background: #2563eb;
+}
+
+.stats-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.stats-table th,
+.stats-table td {
+  padding: 6px 8px;
+  border-top: 1px solid #eef0f2;
+  text-align: center;
+}
+
+.stats-table th {
+  color: #6b7280;
+  font-weight: 500;
+}
+
+.caption {
+  color: #6b7280;
+  font-size: 14px;
+}
+
+/* ---------- Тёмная тема ---------- */
+[data-theme='dark'] {
+  background: #0f141a;
+  color: #e6e8eb;
+}
+
+[data-theme='dark'] body {
+  background: #0f141a;
+  color: #e6e8eb;
+}
+
+[data-theme='dark'] h1 .sub,
+[data-theme='dark'] .hint,
+[data-theme='dark'] .status,
+[data-theme='dark'] .card-head .date,
+[data-theme='dark'] .totals th,
+[data-theme='dark'] .match-list .mtime,
+[data-theme='dark'] .match-list summary,
+[data-theme='dark'] .history-day .h-league,
+[data-theme='dark'] .history-day .h-total,
+[data-theme='dark'] .snap-title,
+[data-theme='dark'] .snap-time,
+[data-theme='dark'] .snap-all,
+[data-theme='dark'] .stat span,
+[data-theme='dark'] .chart-legend,
+[data-theme='dark'] .stats-table th,
+[data-theme='dark'] .caption {
+  color: #9aa3af;
+}
+
+[data-theme='dark'] .card,
+[data-theme='dark'] .history,
+[data-theme='dark'] .stats {
+  background: #171c23;
+  border-color: #2a323d;
+}
+
+[data-theme='dark'] .side,
+[data-theme='dark'] .stat,
+[data-theme='dark'] .bankroll {
+  background: #1c222b;
+  border-color: #2a323d;
+}
+
+[data-theme='dark'] .history-day {
+  background: #141a20;
+  border-color: #2a323d;
+}
+
+[data-theme='dark'] .totals th,
+[data-theme='dark'] .totals td,
+[data-theme='dark'] .match-list,
+[data-theme='dark'] .match-list li,
+[data-theme='dark'] .history-matches,
+[data-theme='dark'] .history-matches li,
+[data-theme='dark'] .history-snaps,
+[data-theme='dark'] .stats-table th,
+[data-theme='dark'] .stats-table td {
+  border-color: #232b35;
+}
+
+[data-theme='dark'] .totals tr.main {
+  background: #252114;
+}
+
+[data-theme='dark'] .strat-note {
+  background: #2a2412;
+  border-color: #57450f;
+  color: #f0c964;
+}
+
+[data-theme='dark'] .totals tr.strategy td:first-child {
+  color: #f0c964;
+}
+
+[data-theme='dark'] .totals .strat-under {
+  background: #3a2f12;
+  color: #f0c964;
+}
+
+[data-theme='dark'] .match-list .mtotal {
+  background: #0f2f24;
+  border-color: #14532d;
+  color: #34d399;
+}
+
+[data-theme='dark'] .snap-line,
+[data-theme='dark'] .h-meta {
+  color: #d3d7dd;
+}
+
+[data-theme='dark'] .snap-max {
+  color: #f0c964;
+}
+
+[data-theme='dark'] .bet-status.pending {
+  background: #262c35;
+  color: #9aa3af;
+}
+
+[data-theme='dark'] #lineChart {
+  background: #141a20;
+  border-color: #2a323d;
+}
+
+[data-theme='dark'] .btn.theme {
+  background: #202836;
+  color: #e6e8eb;
+}
+
+[data-theme='dark'] .chart-label select {
+  background: #1c222b;
+  border-color: #2a323d;
+  color: #e6e8eb;
+}
+
+[data-theme='dark'] .stale {
+  background: #2a2412;
+  border-color: #57450f;
+  color: #f0c964;
+}

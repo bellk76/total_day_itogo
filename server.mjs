@@ -4,13 +4,14 @@
 //   POST /api/refresh   — принудительно перезапросить Фонбет (кнопка «Обновить»)
 // При старте данные грузятся сразу, дальше — раз в час (STALE_MS).
 import http from 'node:http'
-import { readFile } from 'node:fs/promises'
+import { readFile, appendFile, mkdir } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { loadDailyTotals, moscowDate, maxTotalBet, refreshMatchStatus } from './lib/fonbet.mjs'
 import { loadStore, upsert, keyOf, saveStore, migrateStoreFile, activeRows } from './lib/store.mjs'
 import { resolveResults } from './lib/results.mjs'
 import { resolvePastResult, resultsFromBackfill } from './lib/dayresult.mjs'
+import { computeStats, simulateBankroll } from './lib/stats.mjs'
 import { backfill } from './lib/backfill.mjs'
 
 const PORT = Number(process.env.PORT ?? 8787)
@@ -18,6 +19,21 @@ const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), 'public')
 const STALE_MS = 60 * 60 * 1000 // час
 // Офлайн-режим: без запросов к Фонбету и API (используется автотестами).
 const OFFLINE = process.env.TOTAL_DAY_OFFLINE === '1'
+
+const DATA_DIR =
+  process.env.TOTAL_DAY_DATA_DIR ?? path.join(path.dirname(fileURLToPath(import.meta.url)), 'data')
+const LOG_FILE = path.join(DATA_DIR, 'server.log')
+
+// Простой лог: в консоль и в data/server.log (никогда не роняет сервер).
+async function log(msg) {
+  console.log(msg)
+  try {
+    await mkdir(DATA_DIR, { recursive: true })
+    await appendFile(LOG_FILE, `[${new Date().toISOString()}] ${msg}\n`)
+  } catch {
+    /* не критично */
+  }
+}
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -98,8 +114,11 @@ async function refresh() {
       step: 'Готово',
       finishedAt: new Date().toISOString(),
     }
+    const total = Object.keys((await loadStore()).records).length
+    await log(`Обновление выполнено: дней в хранилище ${total}`)
   } catch (err) {
     lastError = err.message
+    await log(`Ошибка обновления: ${err.message}`)
     progress = {
       ...progress,
       active: false,
@@ -155,11 +174,21 @@ async function apiTotalDay() {
   const store = await loadStore()
   return {
     updatedAt: store.updatedAt,
+    fetchedAt: lastFetchAt ? new Date(lastFetchAt).toISOString() : null,
+    staleMinutes: lastFetchAt ? Math.floor((Date.now() - lastFetchAt) / 60000) : null,
     rows: todayTomorrow(store),
     total: Object.keys(store.records).length,
     refreshing,
     progress,
     error: lastError,
+  }
+}
+
+async function apiStats() {
+  const store = await loadStore()
+  return {
+    stats: computeStats(store.records),
+    bankroll: simulateBankroll(store.records),
   }
 }
 
@@ -258,6 +287,9 @@ const server = http.createServer(async (req, res) => {
   if (url.pathname === '/api/progress' && req.method === 'GET') {
     return json(res, 200, apiProgress())
   }
+  if (url.pathname === '/api/stats' && req.method === 'GET') {
+    return json(res, 200, await apiStats())
+  }
   if (url.pathname === '/api/refresh' && req.method === 'POST') {
     await refresh()
     return json(res, 200, await apiTotalDay())
@@ -279,9 +311,13 @@ if (migration.migrated) {
 if (!OFFLINE) {
   await refresh()
   setInterval(refresh, STALE_MS)
+} else {
+  await log('Запуск в офлайн-режиме (TOTAL_DAY_OFFLINE=1)')
 }
 
 server.listen(PORT, () => {
   const address = server.address()
-  console.log(`Тотал игрового дня: http://localhost:${address.port}/`)
+  const msg = `Тотал игрового дня: http://localhost:${address.port}/`
+  console.log(msg)
+  log(msg)
 })

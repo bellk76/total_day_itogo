@@ -14,8 +14,12 @@
           <p class="hint">Кэфы с неофициального JSON Фонбета. Обновляется при старте и раз в час.</p>
         </div>
         <div class="controls">
-          <button id="refresh" class="btn">Обновить данные</button>
+          <div class="controls-row">
+            <button id="theme" class="btn theme" title="Переключить тему">🌙</button>
+            <button id="refresh" class="btn">Обновить данные</button>
+          </div>
           <span id="status" class="status"></span>
+          <span id="stale" class="stale" hidden></span>
         </div>
       </header>
 
@@ -29,6 +33,7 @@
 
       <div id="error" class="error" hidden></div>
       <div id="app" class="grid"></div>
+      <div id="stats"></div>
       <div id="history"></div>
     </main>
     <script src="/app.js"></script>
