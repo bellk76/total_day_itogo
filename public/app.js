@@ -166,16 +166,38 @@ function rowCard(r) {
 
   const list = r.matches ?? []
   const liveCount = list.filter((m) => m.status === 'live').length
+  const finishedCount = list.filter((m) => m.status === 'finished').length
+  // Текущий итог дня по основному времени (только по матчам, которые уже начались).
+  const scored = list.filter(
+    (m) => (m.status === 'live' || m.status === 'finished') && typeof m.regTotal === 'number',
+  )
+  const totalSoFar = scored.reduce((s, m) => s + m.regTotal, 0)
+  const allFinished = list.length > 0 && finishedCount === list.length
+  const verdict = allFinished && max ? (totalSoFar < Number(max.line) ? 'выиграла ✓' : 'проиграла ✗') : null
+  const verdictCls = verdict ? (verdict.startsWith('выиграла') ? 'win' : 'lost') : ''
+  const runningBadge = scored.length
+    ? `<span class="running-badge${allFinished ? ` final ${verdictCls}` : ''}">${
+        allFinished ? 'итог дня' : 'итог на сейчас'
+      }: ${totalSoFar}${verdict ? ` · ${verdict}` : ''}${
+        allFinished ? '' : ` · ${scored.length} из ${list.length} матч.`
+      }</span>`
+    : ''
   const matchItems = list
     .map((m) => {
       const live = m.status === 'live'
+      const finished = m.status === 'finished'
       const t = m.total
         ? `<span class="mtotal">тотал <b>${m.total.line}</b> · Б ${odds(m.total.over)} / М ${odds(m.total.under)}</span>`
         : ''
-      const status = live
-        ? `<span class="live-badge">live${m.score ? ` ${m.score.home}:${m.score.away}` : ''}${m.timer ? ` · ${m.timer}` : ''}</span>`
-        : `<span class="mtime">${timeOnly(m.start)}</span>`
-      return `<li class="${live ? 'is-live' : ''}">
+      let status
+      if (live) {
+        status = `<span class="live-badge">live${m.score ? ` ${m.score.home}:${m.score.away}` : ''}${m.timer ? ` · ${m.timer}` : ''}</span>`
+      } else if (finished) {
+        status = `<span class="finished-badge">завершён${m.score ? ` ${m.score.home}:${m.score.away}` : ''}</span>`
+      } else {
+        status = `<span class="mtime">${timeOnly(m.start)}</span>`
+      }
+      return `<li class="${live ? 'is-live' : ''}${finished ? ' is-finished' : ''}">
         <span class="mteams">${m.home} — ${m.away}</span>
         ${status}
         ${t}
@@ -193,6 +215,7 @@ function rowCard(r) {
       <h2>${r.league} · тотал игрового дня</h2>
       <span class="matches">${r.matchesCount}</span>
       ${liveCount ? `<span class="live-count">в игре: ${liveCount}</span>` : ''}
+      ${runningBadge}
       <span class="date">${r.date} · ${fmtTime(r.start)} МСК</span>
     </header>
     <div class="outcome">
@@ -490,15 +513,24 @@ function bindChart(snapDays) {
 }
 
 async function renderStats() {
+  let s
+  let h
   try {
     const [sRes, hRes] = await Promise.all([fetch('/api/stats'), fetch('/api/history')])
-    const s = await sRes.json()
-    const h = await hRes.json()
-    const snapDays = (h.history ?? []).filter((e) => (e.snapshots ?? []).length)
-    statsEl.innerHTML = buildStats(s.stats, s.bankroll, snapDays)
-    bindChart(snapDays)
-  } catch {
+    s = await sRes.json()
+    h = await hRes.json()
+  } catch (e) {
+    console.error('Не удалось загрузить статистику:', e)
     statsEl.innerHTML = ''
+    return
+  }
+  const snapDays = (h.history ?? []).filter((e) => (e.snapshots ?? []).length)
+  statsEl.innerHTML = buildStats(s.stats, s.bankroll, snapDays)
+  // Сбой отрисовки графика не должен стирать саму статистику.
+  try {
+    bindChart(snapDays)
+  } catch (e) {
+    console.error('Не удалось построить график:', e)
   }
 }
 

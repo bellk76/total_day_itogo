@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-29T17:58:47.353Z",
+  "updatedAt": "2026-12-29T18:14:05.161Z",
   "records": {
     "КХЛ|2026-12-29": {
       "id": 71164522,
@@ -20,12 +20,14 @@
             "over": 1.75,
             "under": 2
           },
-          "status": "live",
+          "status": "finished",
           "score": {
-            "home": 2,
+            "home": 3,
             "away": 0
           },
-          "timer": "43:57"
+          "timer": null,
+          "state": "finished",
+          "regTotal": 3
         },
         {
           "id": 71105425,
@@ -37,12 +39,14 @@
             "over": 1.98,
             "under": 1.78
           },
-          "status": "live",
+          "status": "finished",
           "score": {
             "home": 3,
             "away": 1
           },
-          "timer": "51:56"
+          "timer": null,
+          "state": "finished",
+          "regTotal": 4
         },
         {
           "id": 71105451,
@@ -59,7 +63,9 @@
             "home": 1,
             "away": 0
           },
-          "timer": "40:00"
+          "timer": "40:48",
+          "state": "live",
+          "regTotal": 1
         },
         {
           "id": 71105442,
@@ -76,7 +82,9 @@
             "home": 0,
             "away": 1
           },
-          "timer": "40:00"
+          "timer": "46:23",
+          "state": "live",
+          "regTotal": 1
         }
       ],
       "outcome": {
@@ -1252,55 +1260,55 @@
         }
       ],
       "outcome": {
-        "home": 1.8,
+        "home": 1.82,
         "draw": 15,
         "away": 2.15
       },
       "doubleChance": {
         "homeOrDraw": 1.62,
-        "drawOrAway": 1.9
+        "drawOrAway": 1.88
       },
       "totals": [
         {
+          "line": "62.5",
+          "over": 1.45,
+          "under": 2.55,
+          "main": false
+        },
+        {
           "line": "63.5",
-          "over": 1.52,
-          "under": 2.35,
+          "over": 1.55,
+          "under": 2.3,
           "main": false
         },
         {
           "line": "64.5",
-          "over": 1.63,
-          "under": 2.13,
+          "over": 1.67,
+          "under": 2.07,
           "main": false
         },
         {
           "line": "65.5",
-          "over": 1.77,
-          "under": 1.93,
+          "over": 1.83,
+          "under": 1.87,
           "main": true
         },
         {
           "line": "66.5",
-          "over": 1.93,
-          "under": 1.77,
+          "over": 2,
+          "under": 1.72,
           "main": false
         },
         {
           "line": "67.5",
-          "over": 2.1,
-          "under": 1.65,
+          "over": 2.23,
+          "under": 1.58,
           "main": false
         },
         {
           "line": "68.5",
-          "over": 2.35,
-          "under": 1.52,
-          "main": false
-        },
-        {
-          "line": "69.5",
-          "over": 2.65,
-          "under": 1.43,
+          "over": 2.5,
+          "under": 1.47,
           "main": false
         }
       ],
@@ -1584,21 +1592,77 @@
             "homeOrDraw": 1.62,
             "drawOrAway": 1.9
           }
+        },
+        {
+          "at": "2026-12-29T18:09:11.641Z",
+          "totals": [
+            {
+              "line": "62.5",
+              "over": 1.45,
+              "under": 2.55,
+              "main": false
+            },
+            {
+              "line": "63.5",
+              "over": 1.55,
+              "under": 2.3,
+              "main": false
+            },
+            {
+              "line": "64.5",
+              "over": 1.67,
+              "under": 2.07,
+              "main": false
+            },
+            {
+              "line": "65.5",
+              "over": 1.83,
+              "under": 1.87,
+              "main": true
+            },
+            {
+              "line": "66.5",
+              "over": 2,
+              "under": 1.72,
+              "main": false
+            },
+            {
+              "line": "67.5",
+              "over": 2.23,
+              "under": 1.58,
+              "main": false
+            },
+            {
+              "line": "68.5",
+              "over": 2.5,
+              "under": 1.47,
+              "main": false
+            }
+          ],
+          "outcome": {
+            "home": 1.82,
+            "draw": 15,
+            "away": 2.15
+          },
+          "doubleChance": {
+            "homeOrDraw": 1.62,
+            "drawOrAway": 1.88
+          }
         }
       ],
-      "updatedAt": "2026-12-29T17:58:47.353Z",
+      "updatedAt": "2026-12-29T18:14:05.161Z",
       "createdAt": "2026-12-29T14:56:11.101Z",
       "captured": true,
       "line": {
         "max": {
-          "line": 69.5,
-          "over": 2.65,
-          "under": 1.43
+          "line": 68.5,
+          "over": 2.5,
+          "under": 1.47
         },
         "base": {
           "line": 65.5,
-          "over": 1.77,
-          "under": 1.93
+          "over": 1.83,
+          "under": 1.87
         }
       }
     },
@@ -1622,7 +1686,9 @@
           },
           "status": "upcoming",
           "score": null,
-          "timer": null
+          "timer": null,
+          "state": "upcoming",
+          "regTotal": 0
         },
         {
           "id": 71128271,
@@ -1636,7 +1702,9 @@
           },
           "status": "upcoming",
           "score": null,
-          "timer": null
+          "timer": null,
+          "state": "upcoming",
+          "regTotal": 0
         },
         {
           "id": 71128278,
@@ -1650,7 +1718,9 @@
           },
           "status": "upcoming",
           "score": null,
-          "timer": null
+          "timer": null,
+          "state": "upcoming",
+          "regTotal": 0
         },
         {
           "id": 71128287,
@@ -1664,7 +1734,9 @@
           },
           "status": "upcoming",
           "score": null,
-          "timer": null
+          "timer": null,
+          "state": "upcoming",
+          "regTotal": 0
         },
         {
           "id": 71128303,
@@ -1678,7 +1750,9 @@
           },
           "status": "upcoming",
           "score": null,
-          "timer": null
+          "timer": null,
+          "state": "upcoming",
+          "regTotal": 0
         },
         {
           "id": 71128308,
@@ -1749,7 +1823,7 @@
         }
       ],
       "createdAt": "2026-12-29T17:58:47.353Z",
-      "updatedAt": "2026-12-29T17:58:47.353Z",
+      "updatedAt": "2026-12-29T18:14:05.161Z",
       "captured": true,
       "snapshots": [
         {

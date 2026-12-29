@@ -1,7 +1,7 @@
 // Тесты подсчёта голов в основном времени.
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { regulationTotal, periodTotal } from '../lib/results.mjs'
+import { regulationTotal, periodTotal, nhlState, khlState } from '../lib/results.mjs'
 
 test('regulationTotal: основное время — полный счёт', () => {
   assert.equal(regulationTotal(3, 2, 'REG'), 5)
@@ -28,4 +28,19 @@ test('periodTotal: сумма трёх периодов, овертайм и б�
 test('periodTotal: отсутствующие периоды считаются нулями', () => {
   assert.equal(periodTotal(undefined, undefined, undefined), 0)
   assert.equal(periodTotal('1:1', undefined, '0:1'), 3)
+})
+
+test('nhlState: OFF — завершён, LIVE — идёт, FUT — ещё нет', () => {
+  assert.equal(nhlState('OFF'), 'finished')
+  assert.equal(nhlState('LIVE'), 'live')
+  assert.equal(nhlState('FUT'), 'upcoming')
+  assert.equal(nhlState(undefined), 'upcoming')
+})
+
+test('khlState: finished/in_progress из game_state_key', () => {
+  assert.equal(khlState('finished'), 'finished')
+  assert.equal(khlState('game_finished'), 'finished')
+  assert.equal(khlState('in_progress'), 'live')
+  assert.equal(khlState('not_started'), 'upcoming')
+  assert.equal(khlState(undefined), 'upcoming')
 })

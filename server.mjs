@@ -9,7 +9,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { loadDailyTotals, moscowDate, maxTotalBet, refreshMatchStatus } from './lib/fonbet.mjs'
 import { loadStore, upsert, keyOf, saveStore, migrateStoreFile, activeRows } from './lib/store.mjs'
-import { resolveResults } from './lib/results.mjs'
+import { resolveResults, applyMatchStates } from './lib/results.mjs'
 import { resolvePastResult, resultsFromBackfill } from './lib/dayresult.mjs'
 import { computeStats, simulateBankroll } from './lib/stats.mjs'
 import { backfill } from './lib/backfill.mjs'
@@ -94,6 +94,12 @@ async function refresh() {
     for (const rec of Object.values(store.records)) {
       if (want.has(rec.date)) {
         refreshMatchStatus(rec, json)
+        // Официальные API знают финальные счёты и статус матча (Фонбет их убирает из выдачи).
+        try {
+          await applyMatchStates(rec)
+        } catch (err) {
+          await log(`Не удалось обновить статусы матчей (${rec.league} ${rec.date}): ${err.message}`)
+        }
         changed = true
       }
     }
