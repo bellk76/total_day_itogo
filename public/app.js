@@ -3,8 +3,68 @@ const historyEl = document.getElementById('history')
 const btn = document.getElementById('refresh')
 const statusEl = document.getElementById('status')
 const errorEl = document.getElementById('error')
+const progressEl = document.getElementById('progress')
+const progressFill = document.getElementById('progressFill')
+const progressStep = document.getElementById('progressStep')
+const progressPct = document.getElementById('progressPct')
 
 const REFRESH_MS = 60 * 60 * 1000 // автообновление раз в час
+const PROGRESS_POLL_ACTIVE_MS = 400 // опрос прогресса, пока идёт обновление
+const PROGRESS_POLL_IDLE_MS = 2500 // редкий опрос в покое (вдруг сервер сам запустил обновление)
+const PROGRESS_DONE_VISIBLE_MS = 15000 // сколько держать «Готово» после завершения
+
+let progressTimer = null
+let progressHideTimer = null
+
+function renderProgress(p) {
+  if (!p) {
+    progressEl.hidden = true
+    return
+  }
+  const active = !!p.active
+  const failed = !active && !!p.error
+  const finishedAt = p.finishedAt ? Date.parse(p.finishedAt) : 0
+  const staleDone =
+    !active && !failed && finishedAt > 0 && Date.now() - finishedAt > PROGRESS_DONE_VISIBLE_MS
+
+  if (!active && !failed && ((p.percent ?? 0) === 0 || staleDone)) {
+    progressEl.hidden = true
+    return
+  }
+
+  clearTimeout(progressHideTimer)
+  progressEl.hidden = false
+  progressEl.classList.toggle('done', !active && !failed)
+  progressEl.classList.toggle('failed', failed)
+  const pct = Math.max(0, Math.min(100, Number(p.percent) || 0))
+  progressFill.style.width = `${active ? Math.max(2, pct) : pct}%`
+  progressStep.textContent = p.step || (active ? 'Обновление…' : '')
+  progressPct.textContent = `${Math.round(pct)}%`
+
+  if (!active && !failed) {
+    progressHideTimer = setTimeout(() => {
+      progressEl.hidden = true
+    }, 3000)
+  }
+}
+
+async function pollProgress() {
+  let delay = PROGRESS_POLL_IDLE_MS
+  try {
+    const res = await fetch('/api/progress', { cache: 'no-store' })
+    const data = await res.json()
+    renderProgress(data.progress)
+    if (data.refreshing) delay = PROGRESS_POLL_ACTIVE_MS
+  } catch {
+    // сервер недоступен — просто попробуем ещё раз позже
+  }
+  progressTimer = setTimeout(pollProgress, delay)
+}
+
+function startProgressPolling() {
+  clearTimeout(progressTimer)
+  progressTimer = setTimeout(pollProgress, 0)
+}
 
 function fmtTime(iso) {
   return new Date(iso).toLocaleString('ru-RU', {
@@ -241,9 +301,12 @@ async function load() {
 async function refresh() {
   btn.disabled = true
   btn.textContent = 'Обновление…'
+  renderProgress({ active: true, percent: 2, step: 'Запускаем обновление…', error: null })
   try {
     const res = await fetch('/api/refresh', { method: 'POST' })
-    render(await res.json())
+    const data = await res.json()
+    renderProgress(data.progress)
+    render(data)
   } catch (e) {
     errorEl.textContent = 'Ошибка обновления: ' + e.message
     errorEl.hidden = false
@@ -256,4 +319,5 @@ async function refresh() {
 
 btn.addEventListener('click', refresh)
 load()
+startProgressPolling()
 setInterval(load, REFRESH_MS)

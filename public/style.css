@@ -68,6 +68,56 @@ h1 .sub {
   color: #6b7280;
 }
 
+.progress {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 10px 14px;
+  margin-bottom: 16px;
+}
+
+.progress-track {
+  height: 8px;
+  background: #e5e7eb;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, #2563eb, #3b82f6);
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+
+.progress-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 6px;
+  font-size: 13px;
+  color: #4b5563;
+}
+
+#progressPct {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: #1f2937;
+}
+
+.progress.done .progress-fill {
+  background: linear-gradient(90deg, #059669, #10b981);
+}
+
+.progress.failed .progress-fill {
+  background: #dc2626;
+}
+
+.progress.failed .progress-meta {
+  color: #991b1b;
+}
+
 .error {
   background: #fee2e2;
   color: #991b1b;

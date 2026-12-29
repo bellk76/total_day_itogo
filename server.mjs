@@ -29,15 +29,39 @@ let refreshing = false
 let lastError = null
 let lastFetchAt = 0
 
+// Прогресс обновления: показывается в интерфейсе, пока идёт запрос к Фонбету и API.
+let progress = {
+  active: false,
+  percent: 0,
+  step: '',
+  error: null,
+  startedAt: null,
+  finishedAt: null,
+}
+
+function setProgress(percent, step) {
+  progress = { ...progress, active: true, percent, step, error: null }
+}
+
 async function refresh() {
   if (refreshing) return
   refreshing = true
+  progress = {
+    active: true,
+    percent: 2,
+    step: 'Запрашиваем линию Фонбета…',
+    error: null,
+    startedAt: new Date().toISOString(),
+    finishedAt: null,
+  }
   try {
     const { json, rows } = await loadDailyTotals()
+    setProgress(35, 'Линия получена. Сохраняем снимки кэфов…')
     const today = moscowDate()
     const tomorrow = moscowDate(new Date(Date.now() + 86_400_000))
     // Прошедшие дни не трогаем: их кэфы уже зафиксированы и не должны обновляться.
     await upsert(rows.filter((r) => r.date >= today))
+    setProgress(55, 'Обновляем статусы матчей…')
     // Обновляем статусы матчей у записей «сегодня/завтра» по текущей выдаче —
     // иначе после старта игр (когда Фонбет убирает «тотал дня») карточка застывает.
     const want = new Set([today, tomorrow])
@@ -50,12 +74,28 @@ async function refresh() {
       }
     }
     if (changed) await saveStore(store)
+    setProgress(72, 'Догружаем результаты прошедших дней…')
     // Автозаполнение прошедших дней (только те даты, которых ещё нет в хранилище).
     await mergeBackfill(await backfill(7))
+    setProgress(95, 'Сохраняем данные…')
     lastFetchAt = Date.now()
     lastError = null
+    progress = {
+      ...progress,
+      active: false,
+      percent: 100,
+      step: 'Готово',
+      finishedAt: new Date().toISOString(),
+    }
   } catch (err) {
     lastError = err.message
+    progress = {
+      ...progress,
+      active: false,
+      step: 'Ошибка обновления: ' + err.message,
+      error: err.message,
+      finishedAt: new Date().toISOString(),
+    }
   } finally {
     refreshing = false
   }
@@ -91,6 +131,16 @@ async function apiTotalDay() {
     rows: todayTomorrow(store),
     total: Object.keys(store.records).length,
     refreshing,
+    progress,
+    error: lastError,
+  }
+}
+
+function apiProgress() {
+  return {
+    refreshing,
+    progress,
+    lastFetchAt: lastFetchAt || null,
     error: lastError,
   }
 }
@@ -184,6 +234,9 @@ const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x')
   if (url.pathname === '/api/total-day' && req.method === 'GET') {
     return json(res, 200, await apiTotalDay())
+  }
+  if (url.pathname === '/api/progress' && req.method === 'GET') {
+    return json(res, 200, apiProgress())
   }
   if (url.pathname === '/api/refresh' && req.method === 'POST') {
     await refresh()
