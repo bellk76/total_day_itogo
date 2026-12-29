@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-29T18:38:21.100Z",
+  "updatedAt": "2026-12-29T18:41:41.169Z",
   "records": {
     "КХЛ|2026-12-29": {
       "id": 71164522,
@@ -63,7 +63,7 @@
             "home": 1,
             "away": 0
           },
-          "timer": "56:00",
+          "timer": "57:56",
           "state": "live",
           "regTotal": 1
         },
@@ -77,13 +77,13 @@
             "over": 1.85,
             "under": 1.95
           },
-          "status": "live",
+          "status": "finished",
           "score": {
             "home": 1,
             "away": 3
           },
-          "timer": "60:00",
-          "state": "live",
+          "timer": null,
+          "state": "finished",
           "regTotal": 4
         }
       ],
@@ -1818,7 +1818,7 @@
           }
         }
       ],
-      "updatedAt": "2026-12-29T18:38:21.100Z",
+      "updatedAt": "2026-12-29T18:41:41.169Z",
       "createdAt": "2026-12-29T14:56:11.101Z",
       "captured": true,
       "line": {
@@ -1991,7 +1991,7 @@
         }
       ],
       "createdAt": "2026-12-29T17:58:47.353Z",
-      "updatedAt": "2026-12-29T18:38:21.100Z",
+      "updatedAt": "2026-12-29T18:41:41.169Z",
       "captured": true,
       "snapshots": [
         {

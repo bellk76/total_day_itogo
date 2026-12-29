@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url'
 import { loadDailyTotals, moscowDate, maxTotalBet, refreshMatchStatus } from './lib/fonbet.mjs'
 import { loadStore, upsert, keyOf, saveStore, migrateStoreFile, activeRows } from './lib/store.mjs'
 import { resolveResults, applyMatchStates } from './lib/results.mjs'
-import { resolvePastResult, resultsFromBackfill, dayResultFromMatches } from './lib/dayresult.mjs'
+import { resolvePastResult, resultsFromBackfill, dayResultFromMatches, canRetryResult } from './lib/dayresult.mjs'
 import { computeStats, simulateBankroll } from './lib/stats.mjs'
 import { backfill } from './lib/backfill.mjs'
 
@@ -182,6 +182,8 @@ async function mergeBackfill(rows) {
 
 // Считает (и сохраняет) итоги и вердикты стратегии по прошедшим дням.
 // День считается один раз: результат кэшируется в записи хранилища.
+// Если день не доигрался (перенос матча), попытки ограничены счётчиком,
+// чтобы не дёргать API на каждом обновлении.
 async function updatePastResults() {
   const store = await loadStore()
   const today = moscowDate()
@@ -190,8 +192,16 @@ async function updatePastResults() {
     if (rec.date >= today) continue // только прошедшие дни
     if (rec.result?.complete) continue // уже посчитано
     if (!rec.backfilled && !rec.totals?.length) continue // нет линии и нет результатов
+    if (!canRetryResult(rec)) continue // лимит попыток исчерпан — ждём «остывания»
     const res = await resolvePastResult(rec)
-    if (!res.error) changed = true
+    rec.resultLastTry = new Date().toISOString()
+    changed = true
+    if (!res.error) {
+      // Считаем попытку только если API ответил, но день не доигран.
+      // Сетевой сбой попытки не «сжигает» — повторим на следующем цикле.
+      rec.resultAttempts = (rec.resultAttempts ?? 0) + 1
+      if (res.complete) rec.resultAttempts = 0 // посчитано — счётчик сбрасываем
+    }
   }
   if (changed) await saveStore(store)
   return changed
@@ -251,8 +261,9 @@ async function apiHistory() {
     let results = record.results ?? (record.backfilled ? resultsFromBackfill(record).results : [])
     let error = null
 
-    if (!complete && !OFFLINE) {
+    if (!complete && !OFFLINE && canRetryResult(record)) {
       // Сохранённого результата нет (или он неполный) — считаем на лету.
+      // Если попытки исчерпаны (перенесённый матч), не ходим в API заново.
       try {
         const r = record.backfilled ? resultsFromBackfill(record) : await resolveResults(record)
         actualTotal = r.actualTotal ?? actualTotal
@@ -284,6 +295,8 @@ async function apiHistory() {
       complete,
       results,
       backfilled: record.backfilled ?? false,
+      attempts: record.resultAttempts ?? 0,
+      lastTry: record.resultLastTry ?? null,
       error,
     })
   }

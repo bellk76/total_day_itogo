@@ -1,7 +1,7 @@
 // Тесты итога дня и вердикта стратегии «тотал меньше максимума».
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { buildResult, resultsFromBackfill, dayResultFromMatches } from '../lib/dayresult.mjs'
+import { buildResult, resultsFromBackfill, dayResultFromMatches, canRetryResult } from '../lib/dayresult.mjs'
 
 const CAPTURED = {
   league: 'НХЛ',
@@ -117,4 +117,20 @@ test('dayResultFromMatches: без линии Фонбета вердикт не
   assert.equal(r.actualTotal, 3)
   assert.equal(r.maxLine, null)
   assert.equal(r.won, null)
+})
+
+// --- Счётчик попыток для не доигранных дней ---
+test('canRetryResult: пока попыток мало — пробуем всегда', () => {
+  assert.equal(canRetryResult({}), true)
+  assert.equal(canRetryResult({ resultAttempts: 0 }), true)
+  assert.equal(canRetryResult({ resultAttempts: 4, resultLastTry: new Date().toISOString() }), true)
+})
+
+test('canRetryResult: после лимита попыток — ждём «остывания»', () => {
+  const now = Date.parse('2026-12-29T12:00:00Z')
+  const fresh = { resultAttempts: 5, resultLastTry: '2026-12-29T11:00:00Z' }
+  assert.equal(canRetryResult(fresh, now), false, 'час назад — рано пробовать снова')
+
+  const old = { resultAttempts: 5, resultLastTry: '2026-12-28T12:00:00Z' }
+  assert.equal(canRetryResult(old, now), true, 'через 12 часов — можно попробовать снова')
 })
