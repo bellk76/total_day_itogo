@@ -223,9 +223,17 @@ function rowCard(r) {
       } else {
         status = `<span class="mtime">${timeOnly(m.start)}</span>`
       }
+      // Как был решён матч: ОТ (голы в овертайме) или БУЛ (решающий буллит).
+      const outcomeBadge =
+        m.outcome === 'OT' ? ' <em class="ot-badge">ОТ</em>' : m.outcome === 'SO' ? ' <em class="ot-badge">БУЛ</em>' : ''
+      // Счёт основного времени, если он отличается от финального.
+      const regHint =
+        finished && m.regScore && m.score && (m.regScore.home !== m.score.home || m.regScore.away !== m.score.away)
+          ? `<span class="reg-hint">осн. ${m.regScore.home}:${m.regScore.away}</span>`
+          : ''
       return `<li class="${live ? 'is-live' : ''}${finished ? ' is-finished' : ''}">
         <span class="mteams">${m.home} — ${m.away}</span>
-        ${status}
+        ${status}${outcomeBadge}${regHint}
         ${t}
       </li>`
     })
@@ -335,7 +343,11 @@ async function renderHistory(preloaded) {
         .map((m) => {
           const outBadge = m.outcome === 'OT' ? ' <em class="ot-badge">ОТ</em>' : m.outcome === 'SO' ? ' <em class="ot-badge">БУЛ</em>' : ''
           const score = m.hs != null && m.as != null ? `<b>${m.hs}:${m.as}</b>${outBadge}` : '<span class="m-noscore">—</span>'
-          return `<li><span class="mteams">${m.home} — ${m.away}</span><span>${score}</span></li>`
+          const regHint =
+            m.regScore && m.hs != null && (m.regScore.home !== m.hs || m.regScore.away !== m.as)
+              ? `<span class="reg-hint">осн. ${m.regScore.home}:${m.regScore.away}</span>`
+              : ''
+          return `<li><span class="mteams">${m.home} — ${m.away}</span><span>${score}${regHint}</span></li>`
         })
         .join('')
 
@@ -363,7 +375,7 @@ async function renderHistory(preloaded) {
           <span class="h-date">${e.date}</span>
           <span class="h-league">${e.league}</span>
           <span class="h-meta">${e.matches} матч. · ${betLabel}</span>
-          <span class="h-total">итог (осн. время) ${actual}</span>
+          <span class="h-total">итог (без буллитов) ${actual}</span>
           ${result}
         </summary>
         ${snapBlock}

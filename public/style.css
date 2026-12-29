@@ -555,6 +555,12 @@ h1 .sub {
   margin-left: 6px;
 }
 
+.reg-hint {
+  font-size: 12px;
+  color: #6b7280;
+  white-space: nowrap;
+}
+
 /* ---------- Управление: тема и устаревание ---------- */
 .controls-row {
   display: flex;
@@ -856,6 +862,10 @@ h1 .sub {
 }
 
 [data-theme='dark'] .next-refresh {
+  color: #9aa3af;
+}
+
+[data-theme='dark'] .reg-hint {
   color: #9aa3af;
 }
 

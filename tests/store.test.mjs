@@ -135,7 +135,9 @@ test('миграция v1 -> v2: добавляет метаданные, line �
 
   const back = store.records['КХЛ|2026-12-27']
   assert.equal(back.captured, false, 'backfill-день — не captured')
-  assert.equal(back.result.actualTotal, 12)
+  // Итог по правилам рынка: 3:2 + 1:3 + 2:2 (ОТ) = 5 + 4 + 4 = 13
+  assert.equal(back.result.actualTotal, 13)
+  assert.equal(back.result.rule, 'reg+ot')
   assert.equal(back.result.maxLine, null, 'линии не было — вердикт не выставляется')
   assert.equal(back.result.won, null)
   assert.equal(back.result.complete, true)

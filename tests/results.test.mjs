@@ -3,16 +3,17 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { regulationTotal, periodTotal, nhlState, khlState } from '../lib/results.mjs'
 
+test('regulationTotal: овертайм учитывается (по правилам рынка тотала)', () => {
+  // 4:3 в ОТ — решающий гол ОТ входит в тотал.
+  assert.equal(regulationTotal(4, 3, 'OT'), 7)
+})
+
+test('regulationTotal: серия буллитов — решающий гол вычитается', () => {
+  assert.equal(regulationTotal(2, 1, 'SO'), 2)
+})
+
 test('regulationTotal: основное время — полный счёт', () => {
   assert.equal(regulationTotal(3, 2, 'REG'), 5)
-})
-
-test('regulationTotal: ОТ — вычитается решающий гол', () => {
-  assert.equal(regulationTotal(4, 3, 'OT'), 6)
-})
-
-test('regulationTotal: буллиты — вычитается решающий гол', () => {
-  assert.equal(regulationTotal(2, 1, 'SO'), 2)
 })
 
 test('regulationTotal: без счёта — null', () => {
@@ -23,6 +24,11 @@ test('regulationTotal: без счёта — null', () => {
 test('periodTotal: сумма трёх периодов, овертайм и буллиты не в счёт', () => {
   assert.equal(periodTotal('1:1', '2:0', '1:2'), 7)
   assert.equal(periodTotal('0:0', '0:0', '0:0'), 0)
+})
+
+test('periodTotal: голы овертайма учитываются', () => {
+  // Регуляр 1:1 (2 гола) + ОТ 1:0 = 3
+  assert.equal(periodTotal('0:0', '1:0', '0:1', '1:0'), 3)
 })
 
 test('periodTotal: отсутствующие периоды считаются нулями', () => {
