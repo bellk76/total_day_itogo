@@ -2,6 +2,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
+import http from 'node:http'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { makeTempDataDir, removeTempDataDir, prepareStore } from './helpers.mjs'
@@ -135,4 +136,37 @@ test('API: /api/total-day, /api/history, /api/progress и главная стр�
 
   const notFound = await fetch(`${server.base}/api/nope`)
   assert.equal(notFound.status, 404)
+})
+
+/** Запрос «сырым» путём — fetch нормализует ../, а сервер получает как есть. */
+function rawGet(base, rawPath) {
+  const url = new URL(base)
+  return new Promise((resolve, reject) => {
+    const req = http.request(
+      { host: url.hostname, port: url.port, path: rawPath, method: 'GET' },
+      (res) => {
+        res.resume()
+        resolve(res.statusCode)
+      },
+    )
+    req.on('error', reject)
+    req.end()
+  })
+}
+
+test('API: защита от выхода за пределы public/', async (t) => {
+  const dir = await makeTempDataDir()
+  t.after(() => removeTempDataDir(dir))
+  await prepareStore(dir, { version: 2, updatedAt: null, records: {} })
+
+  const server = await startServer(dir)
+  t.after(() => server.stop())
+
+  assert.equal(await rawGet(server.base, '/app.js'), 200, 'файлы из public отдаются')
+  // Настоящий вектор: %2f не нормализуется URL-парсером, но раскрывается при decode.
+  assert.equal(await rawGet(server.base, '/..%2fserver.mjs'), 403, 'исходники сервера недоступны')
+  assert.equal(await rawGet(server.base, '/..%5cserver.mjs'), 403, 'обратный слэш тоже отсекается')
+  assert.equal(await rawGet(server.base, '/..%2fdata/total-day.json'), 403, 'хранилище недоступно')
+  const sibling = await rawGet(server.base, '/../publicity/secret.txt')
+  assert.notEqual(sibling, 200, 'соседняя папка недоступна')
 })

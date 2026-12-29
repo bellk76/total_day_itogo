@@ -1,10 +1,14 @@
 // Мини-сервер проекта «Тотал игрового дня» (Фонбет, НХЛ/КХЛ).
 // Без зависимостей: раздаёт статику из public/ и JSON-API.
 //   GET  /api/total-day — накопленные данные за сегодня/завтра + метаданные
+//   GET  /api/history  — история по прошедшим дням
+//   GET  /api/stats    — статистика стратегии и банкролл
+//   GET  /api/progress — прогресс и расписание обновлений
 //   POST /api/refresh   — принудительно перезапросить Фонбет (кнопка «Обновить»)
-// При старте данные грузятся сразу, дальше — раз в час (STALE_MS).
+// При старте данные грузятся сразу, дальше — адаптивно: 5 минут во время матчей,
+// 15 минут перед матчами дня, час в остальное время (см. scheduleNext).
 import http from 'node:http'
-import { readFile, appendFile, mkdir } from 'node:fs/promises'
+import { readFile, writeFile, appendFile, mkdir, stat } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { loadDailyTotals, moscowDate, maxTotalBet, refreshMatchStatus } from './lib/fonbet.mjs'
@@ -27,11 +31,23 @@ const DATA_DIR =
 const LOG_FILE = path.join(DATA_DIR, 'server.log')
 
 // Простой лог: в консоль и в data/server.log (никогда не роняет сервер).
+const LOG_MAX_BYTES = 1024 * 1024 // ~1 МБ
+const LOG_KEEP_LINES = 2000
+
+async function trimLog() {
+  const st = await stat(LOG_FILE).catch(() => null)
+  if (!st || st.size < LOG_MAX_BYTES) return
+  const raw = await readFile(LOG_FILE, 'utf8')
+  const lines = raw.split('\n')
+  await writeFile(LOG_FILE, lines.slice(-LOG_KEEP_LINES).join('\n'), 'utf8')
+}
+
 async function log(msg) {
   console.log(msg)
   try {
     await mkdir(DATA_DIR, { recursive: true })
     await appendFile(LOG_FILE, `[${new Date().toISOString()}] ${msg}\n`)
+    await trimLog()
   } catch {
     /* не критично */
   }
@@ -282,9 +298,11 @@ function json(res, code, obj) {
 
 async function serveStatic(req, res) {
   const urlPath = decodeURIComponent(new URL(req.url, 'http://x').pathname)
-  let filePath = path.join(ROOT, urlPath === '/' ? 'index.html' : urlPath)
-  // Защита от выхода за пределы public/
-  if (!filePath.startsWith(ROOT)) {
+  const filePath = path.join(ROOT, urlPath === '/' ? 'index.html' : urlPath)
+  // Защита от выхода за пределы public/ (path.relative, а не startsWith:
+  // иначе проходит соседняя папка, начинающаяся с «public»).
+  const rel = path.relative(ROOT, filePath)
+  if (rel.startsWith('..') || path.isAbsolute(rel)) {
     res.writeHead(403)
     return res.end('Forbidden')
   }

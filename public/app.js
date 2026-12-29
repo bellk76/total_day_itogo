@@ -301,14 +301,16 @@ function render(data) {
 }
 
 // ---------- История ----------
-async function renderHistory() {
-  let data
-  try {
-    const res = await fetch('/api/history')
-    data = await res.json()
-  } catch {
-    historyEl.innerHTML = ''
-    return
+async function renderHistory(preloaded) {
+  let data = preloaded
+  if (!data) {
+    try {
+      const res = await fetch('/api/history')
+      data = await res.json()
+    } catch {
+      historyEl.innerHTML = ''
+      return
+    }
   }
   const h = data.history ?? []
   if (h.length === 0) {
@@ -538,13 +540,15 @@ function bindChart(snapDays) {
   drawChart(canvas, snapDays, select.value)
 }
 
-async function renderStats() {
+async function renderStats(preloadedHistory) {
   let s
   let h
   try {
-    const [sRes, hRes] = await Promise.all([fetch('/api/stats'), fetch('/api/history')])
-    s = await sRes.json()
-    h = await hRes.json()
+    const statsPromise = fetch('/api/stats').then((r) => r.json())
+    const historyPromise = preloadedHistory
+      ? Promise.resolve(preloadedHistory)
+      : fetch('/api/history').then((r) => r.json())
+    ;[s, h] = await Promise.all([statsPromise, historyPromise])
   } catch (e) {
     console.error('Не удалось загрузить статистику:', e)
     statsEl.innerHTML = ''
@@ -562,15 +566,17 @@ async function renderStats() {
 
 // ---------- Загрузка / обновление ----------
 async function load() {
+  let historyData = null
   try {
-    const res = await fetch('/api/total-day')
-    render(await res.json())
+    const [totalRes, historyRes] = await Promise.all([fetch('/api/total-day'), fetch('/api/history')])
+    render(await totalRes.json())
+    historyData = await historyRes.json()
   } catch (e) {
     errorEl.textContent = 'Не удалось получить данные: ' + e.message
     errorEl.hidden = false
   }
-  renderHistory()
-  renderStats()
+  renderHistory(historyData)
+  renderStats(historyData)
 }
 
 async function refresh() {
@@ -589,8 +595,7 @@ async function refresh() {
     btn.disabled = false
     btn.textContent = 'Обновить данные'
   }
-  renderHistory()
-  renderStats()
+  await load()
 }
 
 btn.addEventListener('click', refresh)

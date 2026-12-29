@@ -1,7 +1,7 @@
 // Тесты хранилища: снимки коэффициентов, метаданные, миграция схемы.
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
+import { readFile, writeFile, readdir } from 'node:fs/promises'
 import path from 'node:path'
 import { makeTempDataDir, removeTempDataDir, prepareStore, importStore } from './helpers.mjs'
 
@@ -149,4 +149,33 @@ test('миграция v1 -> v2: добавляет метаданные, line �
   const saved = JSON.parse(await readFile(path.join(dir, 'total-day.json'), 'utf8'))
   assert.equal(saved.version, SCHEMA_VERSION)
   assert.equal(saved.records['НХЛ|2026-12-28'].totals.length, 2, 'кэфы не потеряны')
+})
+
+test('loadStore: повреждённый файл откладывается в сторону, а не затирается', async (t) => {
+  const dir = await makeTempDataDir()
+  t.after(() => removeTempDataDir(dir))
+  await prepareStore(dir, { version: 2, updatedAt: null, records: {} })
+  await writeFile(path.join(dir, 'total-day.json'), '{ это не json', 'utf8')
+
+  const { loadStore } = await importStore(dir)
+  const store = await loadStore()
+  assert.deepEqual(store.records, {}, 'приложение не падает и продолжает с пустым хранилищем')
+
+  const files = await readdir(dir)
+  assert.ok(
+    files.some((f) => f.startsWith('total-day.broken.')),
+    'исходный файл отложен, а не перезаписан следующей записью',
+  )
+})
+
+test('saveStore: запись атомарна (временный файл не остаётся)', async (t) => {
+  const dir = await makeTempDataDir()
+  t.after(() => removeTempDataDir(dir))
+  const { saveStore, loadStore } = await importStore(dir)
+  await saveStore({ updatedAt: '2026-12-29T00:00:00.000Z', records: { 'КХЛ|2026-12-29': { league: 'КХЛ', date: '2026-12-29' } } })
+  const files = await readdir(dir)
+  assert.equal(files.filter((f) => f.endsWith('.tmp')).length, 0, 'временных файлов не осталось')
+  assert.ok(files.includes('total-day.json'))
+  const store = await loadStore()
+  assert.ok(store.records['КХЛ|2026-12-29'])
 })
