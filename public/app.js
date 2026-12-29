@@ -240,7 +240,10 @@ async function renderHistory() {
       else if (e.won) result = '<span class="bet-status won">выиграла ✓</span>'
       else result = '<span class="bet-status lost">проиграла ✗</span>'
       const actual = e.actualTotal != null ? `${e.actualTotal} ${goals(e.actualTotal)}` : '—'
-      const betLabel = e.maxLine != null ? `<b>М ${e.maxLine}</b> @ ${odds(e.underOdds)}` : 'линия не зафиксирована'
+      const betLabel =
+        e.maxLine != null
+          ? `<b>М ${e.maxLine}</b> @ ${odds(e.underOdds)}${e.baseLine != null ? ` · база ${e.baseLine}` : ''}`
+          : 'линия не зафиксирована'
       const matchList = (e.results ?? [])
         .map((m) => {
           const outBadge = m.outcome === 'OT' ? ' <em class="ot-badge">ОТ</em>' : m.outcome === 'SO' ? ' <em class="ot-badge">БУЛ</em>' : ''

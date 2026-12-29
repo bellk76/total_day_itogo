@@ -8,8 +8,9 @@ import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { loadDailyTotals, moscowDate, maxTotalBet, refreshMatchStatus } from './lib/fonbet.mjs'
-import { loadStore, upsert, keyOf, saveStore } from './lib/store.mjs'
+import { loadStore, upsert, keyOf, saveStore, migrateStoreFile } from './lib/store.mjs'
 import { resolveResults } from './lib/results.mjs'
+import { resolvePastResult, resultsFromBackfill } from './lib/dayresult.mjs'
 import { backfill } from './lib/backfill.mjs'
 
 const PORT = Number(process.env.PORT ?? 8787)
@@ -77,6 +78,9 @@ async function refresh() {
     setProgress(72, 'Догружаем результаты прошедших дней…')
     // Автозаполнение прошедших дней (только те даты, которых ещё нет в хранилище).
     await mergeBackfill(await backfill(7))
+    setProgress(88, 'Считаем итоги и вердикты стратегии…')
+    // Итоги/вердикты прошедших дней считаем один раз и сохраняем в записи.
+    await updatePastResults()
     setProgress(95, 'Сохраняем данные…')
     lastFetchAt = Date.now()
     lastError = null
@@ -109,11 +113,29 @@ async function mergeBackfill(rows) {
   for (const row of rows) {
     const key = keyOf(row)
     if (store.records[key]) continue
-    store.records[key] = { ...row, updatedAt: new Date().toISOString() }
+    const now = new Date().toISOString()
+    store.records[key] = { ...row, createdAt: now, updatedAt: now, captured: false }
     added += 1
   }
   if (added > 0) await saveStore(store)
   return added
+}
+
+// Считает (и сохраняет) итоги и вердикты стратегии по прошедшим дням.
+// День считается один раз: результат кэшируется в записи хранилища.
+async function updatePastResults() {
+  const store = await loadStore()
+  const today = moscowDate()
+  let changed = false
+  for (const rec of Object.values(store.records)) {
+    if (rec.date >= today) continue // только прошедшие дни
+    if (rec.result?.complete) continue // уже посчитано
+    if (!rec.backfilled && !rec.totals?.length) continue // нет линии и нет результатов
+    const res = await resolvePastResult(rec)
+    if (!res.error) changed = true
+  }
+  if (changed) await saveStore(store)
+  return changed
 }
 
 function todayTomorrow(store) {
@@ -153,29 +175,19 @@ async function apiHistory() {
   for (const [key, record] of Object.entries(store.records)) {
     if (record.date >= today) continue // только прошедшие дни
     const bet = maxTotalBet(record) // null, если это backfill-день без линии Фонбета
-    let actualTotal = null
-    let won = null
-    let complete = false
+    let actualTotal = record.result?.actualTotal ?? null
+    let won = record.result?.won ?? null
+    let complete = record.result?.complete ?? false
+    let results = record.results ?? []
     let error = null
-    let results = []
 
-    if (record.backfilled) {
-      // Счета уже лежат в matches (получены при автозаполнении).
-      results = record.matches.map((m) => ({
-        home: m.home,
-        away: m.away,
-        hs: m.hs,
-        as: m.as,
-        outcome: m.outcome ?? null,
-      }))
-      complete = results.every((r) => r.hs != null && r.as != null)
-      actualTotal = record.actualTotal ?? null // уже сумма голов основного времени
-    } else {
+    if (!complete) {
+      // Сохранённого результата нет (или он неполный) — считаем на лету.
       try {
-        const r = await resolveResults(record)
-        actualTotal = r.actualTotal
-        complete = r.complete
-        results = r.results ?? []
+        const r = record.backfilled ? resultsFromBackfill(record) : await resolveResults(record)
+        actualTotal = r.actualTotal ?? actualTotal
+        complete = !!r.complete
+        results = r.results ?? results
         if (bet && complete && actualTotal != null) won = actualTotal < bet.line
       } catch (e) {
         error = e.message
@@ -188,6 +200,9 @@ async function apiHistory() {
       matches: record.matches?.length ?? 0,
       maxLine: bet?.line ?? null,
       underOdds: bet?.under ?? null,
+      baseLine: record.line?.base?.line ?? null,
+      captured: record.captured ?? false,
+      createdAt: record.createdAt ?? null,
       snapshots:
         record.snapshots ??
         (record.totals?.length
@@ -252,6 +267,10 @@ const server = http.createServer(async (req, res) => {
 })
 
 // Обновление при старте + периодическое (раз в час).
+const migration = await migrateStoreFile()
+if (migration.migrated) {
+  console.log(`Схема хранилища обновлена до v2, резервная копия: ${path.basename(migration.backup)}`)
+}
 await refresh()
 setInterval(refresh, STALE_MS)
 
