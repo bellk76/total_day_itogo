@@ -56,6 +56,21 @@ test('upsert: снимок добавляется только при измен
   assert.equal(rec.createdAt, createdAt, 'createdAt не переписывается')
 })
 
+test('upsert: прошедший день не перезаписывается (линия зафиксирована)', async (t) => {
+  const dir = await makeTempDataDir()
+  t.after(() => removeTempDataDir(dir))
+  const { upsert, loadStore } = await importStore(dir)
+
+  const past = row('2020-05-05')
+  await upsert([past])
+  assert.equal((await loadStore()).records['КХЛ|2020-05-05'], undefined, 'прошедший день не пишется')
+
+  // Даже если передать прошедший день — он не должен попасть в хранилище.
+  await upsert([past])
+  const store = await loadStore()
+  assert.equal(store.records['КХЛ|2020-05-05'], undefined)
+})
+
 test('activeRows: прошедшие дни отсекаются, будущие остаются', async () => {
   const { activeRows } = await importStore(await makeTempDataDir())
   const rows = [row('2026-12-28'), row('2026-12-29'), row('2026-12-30')]

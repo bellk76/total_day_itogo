@@ -173,7 +173,9 @@ async function updatePastResults() {
 function todayTomorrow(store) {
   const today = moscowDate()
   // Показываем сегодня, завтра и любые будущие дни, если Фонбет выложил линию заранее.
-  return activeRows(Object.values(store.records), today).sort((a, b) => a.start.localeCompare(b.start))
+  return activeRows(Object.values(store.records), today).sort((a, b) =>
+    String(a.start ?? '').localeCompare(String(b.start ?? '')),
+  )
 }
 
 async function apiTotalDay() {

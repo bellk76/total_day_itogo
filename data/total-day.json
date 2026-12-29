@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-29T18:20:23.017Z",
+  "updatedAt": "2026-12-29T18:31:38.617Z",
   "records": {
     "КХЛ|2026-12-29": {
       "id": 71164522,
@@ -63,7 +63,7 @@
             "home": 1,
             "away": 0
           },
-          "timer": "45:52",
+          "timer": "52:19",
           "state": "live",
           "regTotal": 1
         },
@@ -79,12 +79,12 @@
           },
           "status": "live",
           "score": {
-            "home": 0,
-            "away": 1
+            "home": 1,
+            "away": 2
           },
-          "timer": "49:54",
+          "timer": "56:03",
           "state": "live",
-          "regTotal": 1
+          "regTotal": 3
         }
       ],
       "outcome": {
@@ -1260,19 +1260,19 @@
         }
       ],
       "outcome": {
-        "home": 1.82,
+        "home": 1.85,
         "draw": 15,
-        "away": 2.15
+        "away": 2.13
       },
       "doubleChance": {
-        "homeOrDraw": 1.62,
-        "drawOrAway": 1.88
+        "homeOrDraw": 1.65,
+        "drawOrAway": 1.85
       },
       "totals": [
         {
           "line": "62.5",
-          "over": 1.43,
-          "under": 2.65,
+          "over": 1.45,
+          "under": 2.55,
           "main": false
         },
         {
@@ -1704,9 +1704,65 @@
             "homeOrDraw": 1.62,
             "drawOrAway": 1.88
           }
+        },
+        {
+          "at": "2026-12-29T18:31:38.617Z",
+          "totals": [
+            {
+              "line": "62.5",
+              "over": 1.45,
+              "under": 2.55,
+              "main": false
+            },
+            {
+              "line": "63.5",
+              "over": 1.55,
+              "under": 2.3,
+              "main": false
+            },
+            {
+              "line": "64.5",
+              "over": 1.67,
+              "under": 2.07,
+              "main": false
+            },
+            {
+              "line": "65.5",
+              "over": 1.83,
+              "under": 1.87,
+              "main": true
+            },
+            {
+              "line": "66.5",
+              "over": 2,
+              "under": 1.72,
+              "main": false
+            },
+            {
+              "line": "67.5",
+              "over": 2.23,
+              "under": 1.58,
+              "main": false
+            },
+            {
+              "line": "68.5",
+              "over": 2.45,
+              "under": 1.48,
+              "main": false
+            }
+          ],
+          "outcome": {
+            "home": 1.85,
+            "draw": 15,
+            "away": 2.13
+          },
+          "doubleChance": {
+            "homeOrDraw": 1.65,
+            "drawOrAway": 1.85
+          }
         }
       ],
-      "updatedAt": "2026-12-29T18:20:23.017Z",
+      "updatedAt": "2026-12-29T18:31:38.617Z",
       "createdAt": "2026-12-29T14:56:11.101Z",
       "captured": true,
       "line": {
@@ -1879,7 +1935,7 @@
         }
       ],
       "createdAt": "2026-12-29T17:58:47.353Z",
-      "updatedAt": "2026-12-29T18:20:23.017Z",
+      "updatedAt": "2026-12-29T18:31:38.617Z",
       "captured": true,
       "snapshots": [
         {
