@@ -122,9 +122,13 @@ function pct(v, digits = 1) {
 // ---------- Расчёт линий ----------
 // Базовый тотал: линия, где кэфы Больше/Меньше ближе всего друг к другу.
 function balancedTotal(r) {
+  const totals = r.totals ?? []
+  // Сервер уже отметил базовую линию (main) — доверяем ей.
+  const marked = totals.find((t) => t.main)
+  if (marked) return marked
   let best = null
   let bestDiff = Infinity
-  for (const t of r.totals ?? []) {
+  for (const t of totals) {
     const over = Number(t.over)
     const under = Number(t.under)
     if (!Number.isFinite(over) || !Number.isFinite(under)) continue

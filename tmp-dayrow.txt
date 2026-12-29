@@ -1,0 +1,31 @@
+=== строки «Хозяева — Гости» (тотал дня) в текущей выдаче ===
+  id=71151340  name="10 матчей"  place=line  start=undefined
+  id=71151344  name="6 матчей"  place=line  start=undefined
+  id=71128152  name="9 матчей"  place=line  start=undefined
+  id=71021007  name="10 матчей"  place=line  start=undefined
+  id=70997928  name="10 матчей"  place=line  start=undefined
+  id=70807279  name="9 матчей"  place=line  start=undefined
+  id=71029260  name="11 матчей"  place=line  start=undefined
+  id=70997932  name="9 матчей"  place=line  start=undefined
+  id=70941400  name="2 матча"  place=line  start=undefined
+  id=70872634  name="18 матчей"  place=line  start=undefined
+  id=70999336  name="18 матчей"  place=line  start=undefined
+  id=71127671  name="6 матчей"  place=line  start=undefined
+  id=71032125  name="2 матча"  place=line  start=undefined
+  id=71032116  name="4 матча"  place=line  start=undefined
+  id=70609316  name="8 матчей"  place=line  start=undefined
+  id=70609332  name="4 матча"  place=line  start=undefined
+  id=70609326  name="4 матча"  place=line  start=undefined
+  id=70198743  name="4 матча"  place=line  start=undefined
+  id=71189146  name="6 матчей"  place=line  start=undefined
+  id=71175747  name="11 матчей"  place=line  start=undefined
+  id=71177582  name="5 матчей"  place=line  start=undefined
+  id=71181989  name="6 матчей"  place=line  start=undefined
+  id=71176071  name="9 матчей"  place=line  start=undefined
+  всего строк типа «Хозяева — Гости»: 23
+
+=== матчи КХЛ (level=1) с временем старта ===
+
+=== ближайшие старты всех level=1 матчей (первые 8) ===
+
+сейчас UTC: 2026-12-29T18:19:08.728Z

@@ -1,7 +1,7 @@
 // Тесты разбора линии и расчёта стратегии.
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { maxTotalBet, baseTotalBet, moscowDate, refreshMatchStatus } from '../lib/fonbet.mjs'
+import { maxTotalBet, baseTotalBet, moscowDate, refreshMatchStatus, parseDailyTotals } from '../lib/fonbet.mjs'
 
 const TOTALS = [
   { line: '17.5', over: 1.25, under: 3.55, main: false },
@@ -37,6 +37,17 @@ test('baseTotalBet: без метки main берёт самую «ровную�
     ],
   })
   assert.equal(bet.line, 42.5)
+})
+
+test('baseTotalBet: при равном выравнивании — нижняя линия (как на сайте Фонбета)', () => {
+  // Симметричная лестница: 29.5 (1.72/2.00) и 30.5 (2.00/1.72) — разница одинаковая.
+  const bet = baseTotalBet({
+    totals: [
+      { line: '29.5', over: 1.72, under: 2.0 },
+      { line: '30.5', over: 2.0, under: 1.72 },
+    ],
+  })
+  assert.equal(bet.line, 29.5)
 })
 
 test('moscowDate: дата в московском поясе (UTC+3)', () => {
@@ -106,4 +117,57 @@ test('refreshMatchStatus: счёт есть, live-инфо нет — матч �
   })
   assert.equal(rec.matches[2].status, 'finished')
   assert.deepEqual(rec.matches[2].score, { home: 4, away: 1 })
+})
+
+// --- Разбор «тотала дня» из сырого JSON Фонбета ---
+function fakeFonbetJson() {
+  const factor = (f, v, pt) => ({ f, v, ...(pt ? { pt } : {}) })
+  const start = Math.floor(Date.parse('2026-12-30T16:30:00Z') / 1000)
+  return {
+    sports: [{ id: 11781, name: 'НХЛ. Регулярный сезон' }],
+    events: [
+      { id: 10, sportId: 11781, level: 1, team1: 'Хозяева', team2: 'Гости', name: '2 матча', startTime: start, tourEventIds: [11, 12] },
+      { id: 11, sportId: 11781, level: 1, team1: 'Авангард', team2: 'Нефтехимик', startTime: start },
+      { id: 12, sportId: 11781, level: 1, team1: 'Барыс', team2: 'Динамо', startTime: start },
+    ],
+    eventMiscs: [],
+    liveEventInfos: [],
+    customFactors: [
+      {
+        e: 10,
+        factors: [
+          factor(921, 1.3),
+          factor(922, 13),
+          factor(923, 4.4),
+          factor(924, 1.17),
+          factor(925, 3.2),
+          // симметричная лестница: 29.5 (1.72/2.00) и 30.5 (2.00/1.72)
+          factor(1696, 1.72, '29.5'),
+          factor(1697, 2.0, '29.5'),
+          factor(1727, 2.0, '30.5'),
+          factor(1728, 1.72, '30.5'),
+          factor(1739, 3.3, '33.5'),
+          factor(1791, 1.28, '33.5'),
+        ],
+      },
+    ],
+  }
+}
+
+test('parseDailyTotals: линии отсортированы по возрастанию', () => {
+  const rows = parseDailyTotals(fakeFonbetJson(), ['НХЛ'])
+  assert.equal(rows.length, 1)
+  assert.deepEqual(rows[0].totals.map((t) => t.line), ['29.5', '30.5', '33.5'])
+})
+
+test('parseDailyTotals: при равном выравнивании базовая линия — нижняя (как на сайте)', () => {
+  const rows = parseDailyTotals(fakeFonbetJson(), ['НХЛ'])
+  const main = rows[0].totals.find((t) => t.main)
+  assert.equal(main.line, '29.5')
+  assert.equal(baseTotalBet(rows[0]).line, 29.5)
+})
+
+test('parseDailyTotals: максимальная линия = стратегия', () => {
+  const rows = parseDailyTotals(fakeFonbetJson(), ['НХЛ'])
+  assert.equal(maxTotalBet(rows[0]).line, 33.5)
 })
