@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-29T15:00:37.340Z",
+  "updatedAt": "2026-12-29T15:02:17.715Z",
   "records": {
     "КХЛ|2026-12-29": {
       "id": 71164522,
@@ -42,7 +42,7 @@
             "home": 0,
             "away": 1
           },
-          "timer": "23:15"
+          "timer": "24:27"
         },
         {
           "id": 71105451,
@@ -256,43 +256,6 @@
         "max": null,
         "base": null
       },
-      "results": [
-        {
-          "home": "Торонто",
-          "away": "Вашингтон",
-          "hs": 0,
-          "as": 3,
-          "outcome": "REG"
-        },
-        {
-          "home": "Флорида",
-          "away": "Сент-Луис",
-          "hs": 5,
-          "as": 7,
-          "outcome": "REG"
-        },
-        {
-          "home": "Филадельфия",
-          "away": "Коламбус",
-          "hs": 3,
-          "as": 4,
-          "outcome": "OT"
-        },
-        {
-          "home": "Ванкувер",
-          "away": "Юта",
-          "hs": 5,
-          "as": 1,
-          "outcome": "REG"
-        },
-        {
-          "home": "Вегас",
-          "away": "Каролина",
-          "hs": 4,
-          "as": 1,
-          "outcome": "REG"
-        }
-      ],
       "result": {
         "actualTotal": 32,
         "maxLine": null,
@@ -406,85 +369,6 @@
         "max": null,
         "base": null
       },
-      "results": [
-        {
-          "home": "Тампа-Бэй",
-          "away": "Сент-Луис",
-          "hs": 1,
-          "as": 2,
-          "outcome": "SO"
-        },
-        {
-          "home": "Айлендерс",
-          "away": "Бостон",
-          "hs": 5,
-          "as": 2,
-          "outcome": "REG"
-        },
-        {
-          "home": "Рейнджерс",
-          "away": "Нью-Джерси",
-          "hs": 3,
-          "as": 2,
-          "outcome": "REG"
-        },
-        {
-          "home": "Питтсбург",
-          "away": "Баффало",
-          "hs": 3,
-          "as": 4,
-          "outcome": "REG"
-        },
-        {
-          "home": "Коламбус",
-          "away": "Монреаль",
-          "hs": 4,
-          "as": 3,
-          "outcome": "OT"
-        },
-        {
-          "home": "Детройт",
-          "away": "Торонто",
-          "hs": 6,
-          "as": 3,
-          "outcome": "REG"
-        },
-        {
-          "home": "Нэшвилл",
-          "away": "Виннипег",
-          "hs": 2,
-          "as": 3,
-          "outcome": "SO"
-        },
-        {
-          "home": "Даллас",
-          "away": "Калгари",
-          "hs": 5,
-          "as": 2,
-          "outcome": "REG"
-        },
-        {
-          "home": "Миннесота",
-          "away": "Лос-Анджелес",
-          "hs": 3,
-          "as": 9,
-          "outcome": "REG"
-        },
-        {
-          "home": "Анахайм",
-          "away": "Вегас",
-          "hs": 3,
-          "as": 1,
-          "outcome": "REG"
-        },
-        {
-          "home": "Сиэтл",
-          "away": "Сан-Хосе",
-          "hs": 2,
-          "as": 5,
-          "outcome": "REG"
-        }
-      ],
       "result": {
         "actualTotal": 70,
         "maxLine": null,
@@ -598,85 +482,6 @@
         "max": null,
         "base": null
       },
-      "results": [
-        {
-          "home": "Флорида",
-          "away": "Тампа-Бэй",
-          "hs": 4,
-          "as": 1,
-          "outcome": "REG"
-        },
-        {
-          "home": "Бостон",
-          "away": "Айлендерс",
-          "hs": 5,
-          "as": 2,
-          "outcome": "REG"
-        },
-        {
-          "home": "Баффало",
-          "away": "Нью-Джерси",
-          "hs": 5,
-          "as": 1,
-          "outcome": "REG"
-        },
-        {
-          "home": "Монреаль",
-          "away": "Торонто",
-          "hs": 3,
-          "as": 2,
-          "outcome": "OT"
-        },
-        {
-          "home": "Каролина",
-          "away": "Питтсбург",
-          "hs": 8,
-          "as": 2,
-          "outcome": "REG"
-        },
-        {
-          "home": "Нэшвилл",
-          "away": "Детройт",
-          "hs": 3,
-          "as": 1,
-          "outcome": "REG"
-        },
-        {
-          "home": "Миннесота",
-          "away": "Виннипег",
-          "hs": 2,
-          "as": 3,
-          "outcome": "REG"
-        },
-        {
-          "home": "Вашингтон",
-          "away": "Коламбус",
-          "hs": 6,
-          "as": 4,
-          "outcome": "REG"
-        },
-        {
-          "home": "Калгари",
-          "away": "Ванкувер",
-          "hs": 2,
-          "as": 1,
-          "outcome": "REG"
-        },
-        {
-          "home": "Лос-Анджелес",
-          "away": "Юта",
-          "hs": 4,
-          "as": 0,
-          "outcome": "REG"
-        },
-        {
-          "home": "Сан-Хосе",
-          "away": "Вегас",
-          "hs": 4,
-          "as": 3,
-          "outcome": "SO"
-        }
-      ],
       "result": {
         "actualTotal": 64,
         "maxLine": null,
@@ -758,57 +563,6 @@
         "max": null,
         "base": null
       },
-      "results": [
-        {
-          "home": "Чикаго",
-          "away": "Филадельфия",
-          "hs": 3,
-          "as": 1,
-          "outcome": "REG"
-        },
-        {
-          "home": "Сент-Луис",
-          "away": "Рейнджерс",
-          "hs": 2,
-          "as": 4,
-          "outcome": "REG"
-        },
-        {
-          "home": "Коламбус",
-          "away": "Эдмонтон",
-          "hs": 3,
-          "as": 4,
-          "outcome": "OT"
-        },
-        {
-          "home": "Монреаль",
-          "away": "Даллас",
-          "hs": 3,
-          "as": 2,
-          "outcome": "OT"
-        },
-        {
-          "home": "Нью-Джерси",
-          "away": "Бостон",
-          "hs": 1,
-          "as": 4,
-          "outcome": "REG"
-        },
-        {
-          "home": "Айлендерс",
-          "away": "Оттава",
-          "hs": 2,
-          "as": 1,
-          "outcome": "REG"
-        },
-        {
-          "home": "Анахайм",
-          "away": "Колорадо",
-          "hs": 4,
-          "as": 3,
-          "outcome": "REG"
-        }
-      ],
       "result": {
         "actualTotal": 35,
         "maxLine": null,
@@ -858,29 +612,6 @@
         "max": null,
         "base": null
       },
-      "results": [
-        {
-          "home": "СКА",
-          "away": "Драконы",
-          "hs": 3,
-          "as": 2,
-          "outcome": "REG"
-        },
-        {
-          "home": "Авангард",
-          "away": "Динамо М",
-          "hs": 2,
-          "as": 1,
-          "outcome": "SO"
-        },
-        {
-          "home": "Трактор",
-          "away": "Нефтехимик",
-          "hs": 4,
-          "as": 1,
-          "outcome": "REG"
-        }
-      ],
       "result": {
         "actualTotal": 12,
         "maxLine": null,
@@ -938,36 +669,6 @@
         "max": null,
         "base": null
       },
-      "results": [
-        {
-          "home": "Северсталь",
-          "away": "ЦСКА",
-          "hs": 3,
-          "as": 2,
-          "outcome": "REG"
-        },
-        {
-          "home": "Локомотив",
-          "away": "Спартак",
-          "hs": 0,
-          "as": 4,
-          "outcome": "REG"
-        },
-        {
-          "home": "Лада",
-          "away": "Торпедо",
-          "hs": 3,
-          "as": 2,
-          "outcome": "REG"
-        },
-        {
-          "home": "Салават Юлаев",
-          "away": "Автомобилист",
-          "hs": 3,
-          "as": 2,
-          "outcome": "SO"
-        }
-      ],
       "result": {
         "actualTotal": 18,
         "maxLine": null,
@@ -1017,29 +718,6 @@
         "max": null,
         "base": null
       },
-      "results": [
-        {
-          "home": "Нефтехимик",
-          "away": "Ак Барс",
-          "hs": 2,
-          "as": 6,
-          "outcome": "REG"
-        },
-        {
-          "home": "Барыс",
-          "away": "Трактор",
-          "hs": 2,
-          "as": 5,
-          "outcome": "REG"
-        },
-        {
-          "home": "Металлург Мг",
-          "away": "Авангард",
-          "hs": 1,
-          "as": 4,
-          "outcome": "REG"
-        }
-      ],
       "result": {
         "actualTotal": 20,
         "maxLine": null,
@@ -1395,50 +1073,6 @@
         "max": null,
         "base": null
       },
-      "results": [
-        {
-          "home": "Динамо Мн",
-          "away": "Северсталь",
-          "hs": 2,
-          "as": 0,
-          "outcome": "REG"
-        },
-        {
-          "home": "Торпедо",
-          "away": "Ак Барс",
-          "hs": 2,
-          "as": 6,
-          "outcome": "REG"
-        },
-        {
-          "home": "Локомотив",
-          "away": "Лада",
-          "hs": 3,
-          "as": 1,
-          "outcome": "REG"
-        },
-        {
-          "home": "Салават Юлаев",
-          "away": "Металлург Мг",
-          "hs": 1,
-          "as": 2,
-          "outcome": "REG"
-        },
-        {
-          "home": "Адмирал",
-          "away": "ХК Сочи",
-          "hs": 2,
-          "as": 1,
-          "outcome": "REG"
-        },
-        {
-          "home": "Амур",
-          "away": "Сибирь",
-          "hs": 0,
-          "as": 3,
-          "outcome": "REG"
-        }
-      ],
       "result": {
         "actualTotal": 23,
         "maxLine": null,
@@ -1722,7 +1356,7 @@
           }
         }
       ],
-      "updatedAt": "2026-12-29T15:00:37.340Z",
+      "updatedAt": "2026-12-29T15:02:17.715Z",
       "createdAt": "2026-12-29T14:56:11.101Z",
       "captured": true,
       "line": {

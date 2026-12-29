@@ -178,7 +178,7 @@ async function apiHistory() {
     let actualTotal = record.result?.actualTotal ?? null
     let won = record.result?.won ?? null
     let complete = record.result?.complete ?? false
-    let results = record.results ?? []
+    let results = record.results ?? (record.backfilled ? resultsFromBackfill(record).results : [])
     let error = null
 
     if (!complete) {
