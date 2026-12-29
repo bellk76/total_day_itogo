@@ -579,6 +579,11 @@ h1 .sub {
   padding: 2px 8px;
 }
 
+.next-refresh {
+  font-size: 12px;
+  color: #6b7280;
+}
+
 /* ---------- Статистика ---------- */
 .stats {
   background: #fff;
@@ -848,6 +853,10 @@ h1 .sub {
   background: #2a2412;
   border-color: #57450f;
   color: #f0c964;
+}
+
+[data-theme='dark'] .next-refresh {
+  color: #9aa3af;
 }
 
 [data-theme='dark'] .finished-badge {

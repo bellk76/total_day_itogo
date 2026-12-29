@@ -1,7 +1,7 @@
 // Тесты итога дня и вердикта стратегии «тотал меньше максимума».
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { buildResult, resultsFromBackfill } from '../lib/dayresult.mjs'
+import { buildResult, resultsFromBackfill, dayResultFromMatches } from '../lib/dayresult.mjs'
 
 const CAPTURED = {
   league: 'НХЛ',
@@ -57,4 +57,64 @@ test('resultsFromBackfill: берёт счета и исходы из matches', 
 test('resultsFromBackfill: незавершённые матчи помечают день неполным', () => {
   const r = resultsFromBackfill({ matches: [{ home: 'A', away: 'B', hs: null, as: null }] })
   assert.equal(r.complete, false)
+})
+
+// --- Вердикт дня в реальном времени (по счетам матчей) ---
+const DAY_WITH_LINE = {
+  league: 'КХЛ',
+  date: '2026-12-29',
+  totals: [
+    { line: '20.5', over: 1.77, under: 1.93, main: true },
+    { line: '23.5', over: 3.2, under: 1.45, main: false },
+  ],
+}
+
+test('dayResultFromMatches: день не доиграл — вердикта нет', () => {
+  const record = {
+    ...DAY_WITH_LINE,
+    matches: [
+      { status: 'finished', regTotal: 3 },
+      { status: 'live', regTotal: 1 },
+    ],
+  }
+  assert.equal(dayResultFromMatches(record), null)
+})
+
+test('dayResultFromMatches: все матчи сыграны — итог и вердикт сразу', () => {
+  const record = {
+    ...DAY_WITH_LINE,
+    matches: [
+      { status: 'finished', regTotal: 3 },
+      { status: 'finished', regTotal: 4 },
+      { status: 'finished', regTotal: 1 },
+      { status: 'finished', regTotal: 1 },
+    ],
+  }
+  const r = dayResultFromMatches(record)
+  assert.equal(r.actualTotal, 9)
+  assert.equal(r.maxLine, 23.5)
+  assert.equal(r.underOdds, 1.45)
+  assert.equal(r.won, true)
+  assert.equal(r.complete, true)
+})
+
+test('dayResultFromMatches: итог выше линии — ставка проиграла', () => {
+  const record = {
+    ...DAY_WITH_LINE,
+    matches: [
+      { status: 'finished', regTotal: 20 },
+      { status: 'finished', regTotal: 5 },
+    ],
+  }
+  const r = dayResultFromMatches(record)
+  assert.equal(r.actualTotal, 25)
+  assert.equal(r.won, false)
+})
+
+test('dayResultFromMatches: без линии Фонбета вердикт не выставляется', () => {
+  const record = { league: 'КХЛ', totals: [], matches: [{ status: 'finished', regTotal: 3 }] }
+  const r = dayResultFromMatches(record)
+  assert.equal(r.actualTotal, 3)
+  assert.equal(r.maxLine, null)
+  assert.equal(r.won, null)
 })

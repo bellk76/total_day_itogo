@@ -4,6 +4,7 @@ const statsEl = document.getElementById('stats')
 const btn = document.getElementById('refresh')
 const statusEl = document.getElementById('status')
 const staleEl = document.getElementById('stale')
+const nextEl = document.getElementById('next')
 const errorEl = document.getElementById('error')
 const themeBtn = document.getElementById('theme')
 const progressEl = document.getElementById('progress')
@@ -72,11 +73,23 @@ async function pollProgress() {
     const res = await fetch('/api/progress', { cache: 'no-store' })
     const data = await res.json()
     renderProgress(data.progress)
+    renderNextRefresh(data.nextRefreshAt)
     if (data.refreshing) delay = PROGRESS_POLL_ACTIVE_MS
   } catch {
     // сервер недоступен — просто попробуем ещё раз позже
   }
   progressTimer = setTimeout(pollProgress, delay)
+}
+
+// Когда сервер обновит данные в следующий раз (для понимания «свежести» карточки).
+function renderNextRefresh(iso) {
+  if (!nextEl) return
+  if (!iso) {
+    nextEl.hidden = true
+    return
+  }
+  nextEl.hidden = false
+  nextEl.textContent = 'след. обновление ' + timeOnly(iso)
 }
 
 function startProgressPolling() {
@@ -175,11 +188,20 @@ function rowCard(r) {
   const scored = list.filter(
     (m) => (m.status === 'live' || m.status === 'finished') && typeof m.regTotal === 'number',
   )
-  const totalSoFar = scored.reduce((s, m) => s + m.regTotal, 0)
-  const allFinished = list.length > 0 && finishedCount === list.length
-  const verdict = allFinished && max ? (totalSoFar < Number(max.line) ? 'выиграла ✓' : 'проиграла ✗') : null
+  const liveSum = scored.reduce((s, m) => s + m.regTotal, 0)
+  // Серверный вердикт приоритетнее: он появляется сразу, как доиграл последний матч.
+  const serverDone = r.result?.complete === true
+  const allFinished = serverDone || (list.length > 0 && finishedCount === list.length)
+  const totalSoFar = serverDone ? r.result.actualTotal : liveSum
+  const verdictLine = serverDone && r.result.maxLine != null ? r.result.maxLine : max?.line
+  const verdict =
+    allFinished && verdictLine != null
+      ? totalSoFar < Number(verdictLine)
+        ? 'выиграла ✓'
+        : 'проиграла ✗'
+      : null
   const verdictCls = verdict ? (verdict.startsWith('выиграла') ? 'win' : 'lost') : ''
-  const runningBadge = scored.length
+  const runningBadge = scored.length || serverDone
     ? `<span class="running-badge${allFinished ? ` final ${verdictCls}` : ''}">${
         allFinished ? 'итог дня' : 'итог на сейчас'
       }: ${totalSoFar}${verdict ? ` · ${verdict}` : ''}${

@@ -10,13 +10,15 @@ import { fileURLToPath } from 'node:url'
 import { loadDailyTotals, moscowDate, maxTotalBet, refreshMatchStatus } from './lib/fonbet.mjs'
 import { loadStore, upsert, keyOf, saveStore, migrateStoreFile, activeRows } from './lib/store.mjs'
 import { resolveResults, applyMatchStates } from './lib/results.mjs'
-import { resolvePastResult, resultsFromBackfill } from './lib/dayresult.mjs'
+import { resolvePastResult, resultsFromBackfill, dayResultFromMatches } from './lib/dayresult.mjs'
 import { computeStats, simulateBankroll } from './lib/stats.mjs'
 import { backfill } from './lib/backfill.mjs'
 
 const PORT = Number(process.env.PORT ?? 8787)
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), 'public')
-const STALE_MS = 60 * 60 * 1000 // час
+const STALE_MS = 60 * 60 * 1000 // час — обычный интервал
+const LIVE_MS = 5 * 60 * 1000 // 5 минут, когда идут матчи (нужен свежий live-счёт и вердикт)
+const SOON_MS = 15 * 60 * 1000 // 15 минут, когда матчи сегодня ещё не начались
 // Офлайн-режим: без запросов к Фонбету и API (используется автотестами).
 const OFFLINE = process.env.TOTAL_DAY_OFFLINE === '1'
 
@@ -47,6 +49,7 @@ const MIME = {
 let refreshing = false
 let lastError = null
 let lastFetchAt = 0
+let nextRefreshAt = null
 
 // Прогресс обновления: показывается в интерфейсе, пока идёт запрос к Фонбету и API.
 let progress = {
@@ -99,6 +102,14 @@ async function refresh() {
           await applyMatchStates(rec)
         } catch (err) {
           await log(`Не удалось обновить статусы матчей (${rec.league} ${rec.date}): ${err.message}`)
+        }
+        // Вердикт дня считаем сразу, как доиграл последний матч, — не дожидаясь смены даты.
+        if (!rec.result?.complete) {
+          const dayResult = dayResultFromMatches(rec)
+          if (dayResult) {
+            rec.result = dayResult
+            rec.actualTotal = dayResult.actualTotal
+          }
         }
         changed = true
       }
@@ -205,6 +216,7 @@ function apiProgress() {
     refreshing,
     progress,
     lastFetchAt: lastFetchAt || null,
+    nextRefreshAt: nextRefreshAt ? new Date(nextRefreshAt).toISOString() : null,
     error: lastError,
   }
 }
@@ -311,6 +323,31 @@ const server = http.createServer(async (req, res) => {
   return serveStatic(req, res)
 })
 
+/**
+ * Планировщик обновлений: чем «горячее» день, тем чаще обновляем.
+ * Когда идут матчи — раз в 5 минут (нужен свежий live-счёт и вердикт дня),
+ * перед матчами — раз в 15 минут, в спокойное время — раз в час.
+ */
+async function scheduleNext() {
+  let delay = STALE_MS
+  try {
+    const store = await loadStore()
+    const today = moscowDate()
+    const todayRec = Object.values(store.records).find((r) => r.date === today)
+    const matches = todayRec?.matches ?? []
+    const hasLive = matches.some((m) => m.status === 'live')
+    const hasUpcoming = matches.some((m) => m.status === 'upcoming')
+    delay = hasLive ? LIVE_MS : hasUpcoming ? SOON_MS : STALE_MS
+  } catch {
+    delay = STALE_MS
+  }
+  nextRefreshAt = Date.now() + delay
+  setTimeout(async () => {
+    await refresh()
+    await scheduleNext()
+  }, delay)
+}
+
 // Обновление при старте + периодическое (раз в час).
 const migration = await migrateStoreFile()
 if (migration.migrated) {
@@ -318,7 +355,7 @@ if (migration.migrated) {
 }
 if (!OFFLINE) {
   await refresh()
-  setInterval(refresh, STALE_MS)
+  await scheduleNext()
 } else {
   await log('Запуск в офлайн-режиме (TOTAL_DAY_OFFLINE=1)')
 }
