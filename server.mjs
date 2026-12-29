@@ -8,7 +8,7 @@ import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { loadDailyTotals, moscowDate, maxTotalBet, refreshMatchStatus } from './lib/fonbet.mjs'
-import { loadStore, upsert, keyOf, saveStore, migrateStoreFile } from './lib/store.mjs'
+import { loadStore, upsert, keyOf, saveStore, migrateStoreFile, activeRows } from './lib/store.mjs'
 import { resolveResults } from './lib/results.mjs'
 import { resolvePastResult, resultsFromBackfill } from './lib/dayresult.mjs'
 import { backfill } from './lib/backfill.mjs'
@@ -16,6 +16,8 @@ import { backfill } from './lib/backfill.mjs'
 const PORT = Number(process.env.PORT ?? 8787)
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), 'public')
 const STALE_MS = 60 * 60 * 1000 // час
+// Офлайн-режим: без запросов к Фонбету и API (используется автотестами).
+const OFFLINE = process.env.TOTAL_DAY_OFFLINE === '1'
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -55,13 +57,18 @@ async function refresh() {
     startedAt: new Date().toISOString(),
     finishedAt: null,
   }
+  if (OFFLINE) {
+    progress = { ...progress, active: false, percent: 100, step: 'Офлайн-режим: обновление пропущено', finishedAt: new Date().toISOString() }
+    refreshing = false
+    return
+  }
   try {
     const { json, rows } = await loadDailyTotals()
     setProgress(35, 'Линия получена. Сохраняем снимки кэфов…')
     const today = moscowDate()
     const tomorrow = moscowDate(new Date(Date.now() + 86_400_000))
     // Прошедшие дни не трогаем: их кэфы уже зафиксированы и не должны обновляться.
-    await upsert(rows.filter((r) => r.date >= today))
+    await upsert(activeRows(rows, today))
     setProgress(55, 'Обновляем статусы матчей…')
     // Обновляем статусы матчей у записей «сегодня/завтра» по текущей выдаче —
     // иначе после старта игр (когда Фонбет убирает «тотал дня») карточка застывает.
@@ -141,9 +148,7 @@ async function updatePastResults() {
 function todayTomorrow(store) {
   const today = moscowDate()
   // Показываем сегодня, завтра и любые будущие дни, если Фонбет выложил линию заранее.
-  return Object.values(store.records)
-    .filter((r) => r.date >= today)
-    .sort((a, b) => a.start.localeCompare(b.start))
+  return activeRows(Object.values(store.records), today).sort((a, b) => a.start.localeCompare(b.start))
 }
 
 async function apiTotalDay() {
@@ -181,7 +186,7 @@ async function apiHistory() {
     let results = record.results ?? (record.backfilled ? resultsFromBackfill(record).results : [])
     let error = null
 
-    if (!complete) {
+    if (!complete && !OFFLINE) {
       // Сохранённого результата нет (или он неполный) — считаем на лету.
       try {
         const r = record.backfilled ? resultsFromBackfill(record) : await resolveResults(record)
@@ -271,9 +276,12 @@ const migration = await migrateStoreFile()
 if (migration.migrated) {
   console.log(`Схема хранилища обновлена до v2, резервная копия: ${path.basename(migration.backup)}`)
 }
-await refresh()
-setInterval(refresh, STALE_MS)
+if (!OFFLINE) {
+  await refresh()
+  setInterval(refresh, STALE_MS)
+}
 
 server.listen(PORT, () => {
-  console.log(`Тотал игрового дня: http://localhost:${PORT}/`)
+  const address = server.address()
+  console.log(`Тотал игрового дня: http://localhost:${address.port}/`)
 })

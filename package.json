@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "start": "node server.mjs",
-    "cli": "node fetch-total-day.mjs"
+    "cli": "node fetch-total-day.mjs",
+    "test": "node --test tests/"
   }
 }
