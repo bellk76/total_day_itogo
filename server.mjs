@@ -401,6 +401,17 @@ async function scheduleNext() {
   }, delay)
 }
 
+// Сервер работает долго: необработанная ошибка не должна его ронять.
+// Пишем в лог и продолжаем работать.
+process.on('unhandledRejection', (err) => {
+  console.error('Необработанное отклонение промиса:', err)
+  log(`Необработанное отклонение промиса: ${err?.message ?? err}`)
+})
+process.on('uncaughtException', (err) => {
+  console.error('Необработанное исключение:', err)
+  log(`Необработанное исключение: ${err?.message ?? err}`)
+})
+
 // Обновление при старте + периодическое (раз в час).
 const migration = await migrateStoreFile()
 if (migration.migrated) {
@@ -415,7 +426,5 @@ if (!OFFLINE) {
 
 server.listen(PORT, () => {
   const address = server.address()
-  const msg = `Тотал игрового дня: http://localhost:${address.port}/`
-  console.log(msg)
-  log(msg)
+  log(`Тотал игрового дня: http://localhost:${address.port}/`)
 })
