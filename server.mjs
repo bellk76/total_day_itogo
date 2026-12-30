@@ -424,6 +424,16 @@ if (!OFFLINE) {
   await log('Запуск в офлайн-режиме (TOTAL_DAY_OFFLINE=1)')
 }
 
+server.on('error', (err) => {
+  if (err.code === 'EADDRINUSE') {
+    // Порт уже занят — значит, сервер уже работает (например, запущен автозапуском).
+    log(`Порт ${PORT} уже занят — сервер, похоже, уже запущен. Завершаюсь без ошибки.`)
+    process.exit(0)
+  }
+  log(`Ошибка сервера: ${err.message}`)
+  process.exit(1)
+})
+
 server.listen(PORT, () => {
   const address = server.address()
   log(`Тотал игрового дня: http://localhost:${address.port}/`)
