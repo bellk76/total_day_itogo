@@ -104,6 +104,48 @@ test('upsert: прошедший день не перезаписывается 
   assert.equal(store.records['КХЛ|2020-05-05'], undefined)
 })
 
+test('upsert: доигранный день заморожен (линия и итоги не меняются)', async (t) => {
+  const dir = await makeTempDataDir()
+  t.after(() => removeTempDataDir(dir))
+  const { upsert, loadStore, saveStore } = await importStore(dir)
+
+  await upsert([row('2999-02-01')])
+  // Помечаем день доигранным (как это делает сервер, когда доиграл последний матч).
+  const store = await loadStore()
+  store.records['КХЛ|2999-02-01'].result = {
+    actualTotal: 10,
+    maxLine: 23.5,
+    underOdds: 1.3,
+    won: true,
+    complete: true,
+    rule: 'reg+ot',
+    resolvedAt: new Date().toISOString(),
+  }
+  await saveStore(store)
+
+  await upsert([row('2999-02-01', 9.99, 9.99)]) // новые кэфы — игнорируем
+
+  const after = (await loadStore()).records['КХЛ|2999-02-01']
+  assert.equal(after.result.actualTotal, 10, 'итог не перезаписан')
+  assert.equal(after.totals[0].over, 1.77, 'кэфы не перезаписаны')
+  assert.equal(after.snapshots.length, 1, 'новый снимок не добавлен')
+})
+
+test('upsert: если ничего не изменилось, файл не переписывается', async (t) => {
+  const dir = await makeTempDataDir()
+  t.after(() => removeTempDataDir(dir))
+  const { upsert, loadStore } = await importStore(dir)
+
+  await upsert([row('2999-03-01')])
+  const first = await loadStore()
+  const updatedAt = first.updatedAt
+
+  await new Promise((r) => setTimeout(r, 20))
+  await upsert([row('2999-03-01')]) // те же данные
+  const second = await loadStore()
+  assert.equal(second.updatedAt, updatedAt, 'updatedAt не изменился — запись не было')
+})
+
 test('activeRows: прошедшие дни отсекаются, будущие остаются', async () => {
   const { activeRows } = await importStore(await makeTempDataDir())
   const rows = [row('2026-12-28'), row('2026-12-29'), row('2026-12-30')]
