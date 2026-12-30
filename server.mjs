@@ -15,7 +15,7 @@ import { loadDailyTotals, moscowDate, maxTotalBet, refreshMatchStatus } from './
 import { loadStore, upsert, keyOf, saveStore, migrateStoreFile, activeRows, isDuplicateDay } from './lib/store.mjs'
 import { resolveResults, applyMatchStates } from './lib/results.mjs'
 import { resolvePastResult, resultsFromBackfill, dayResultFromMatches, canRetryResult } from './lib/dayresult.mjs'
-import { computeStats, simulateBankroll } from './lib/stats.mjs'
+import { computeStats, simulateBankroll, statsByMatchCount } from './lib/stats.mjs'
 import { backfill } from './lib/backfill.mjs'
 
 const PORT = Number(process.env.PORT ?? 8787)
@@ -246,9 +246,12 @@ async function apiTotalDay() {
 
 async function apiStats() {
   const store = await loadStore()
+  const stats = computeStats(store.records)
   return {
-    stats: computeStats(store.records),
+    stats,
+    byMatchCount: statsByMatchCount(stats.days),
     bankroll: simulateBankroll(store.records),
+    bankrollBase: simulateBankroll(store.records, { strategy: 'base' }),
   }
 }
 

@@ -391,28 +391,35 @@ async function renderHistory(preloaded) {
 }
 
 // ---------- Статистика и график ----------
-function buildStats(stats, bankroll, snapDays) {
+function buildStats(stats, bankroll, bankrollBase, byMatchCount, snapDays) {
   if (!stats || (!stats.days.length && !stats.total)) {
     return '<section class="stats"><h2>Статистика</h2><p class="caption">Пока нет зафиксированных дней со ставкой — статистика накопится после первого рассчитанного дня.</p></section>'
   }
 
   const cards = [
     { label: 'Дней с линией', value: stats.total, cls: '' },
-    { label: 'Выиграла', value: stats.wins, cls: 'win' },
-    { label: 'Проиграла', value: stats.losses, cls: 'lost' },
-    { label: 'Процент', value: pct(stats.winRate), cls: '' },
+    { label: '★ Выиграла', value: stats.wins, cls: 'win' },
+    { label: '★ Проиграла', value: stats.losses, cls: 'lost' },
+    { label: '★ Процент', value: pct(stats.winRate), cls: '' },
+    { label: '★ Прибыль (флэт)', value: bankroll.profit > 0 ? `+${bankroll.profit}` : bankroll.profit, cls: bankroll.profit > 0 ? 'win' : bankroll.profit < 0 ? 'lost' : '' },
+    { label: '★ ROI (к обороту)', value: bankroll.bets ? bankroll.roi + '%' : '—', cls: bankroll.profit > 0 ? 'win' : bankroll.profit < 0 ? 'lost' : '' },
+    { label: 'База: выиграла', value: stats.base?.wins ?? '—', cls: 'win' },
+    { label: 'База: проиграла', value: stats.base?.losses ?? '—', cls: 'lost' },
+    { label: 'База: процент', value: pct(stats.base?.winRate), cls: '' },
+    { label: 'База: прибыль', value: bankrollBase?.bets ? (bankrollBase.profit > 0 ? `+${bankrollBase.profit}` : bankrollBase.profit) : '—', cls: bankrollBase?.profit > 0 ? 'win' : bankrollBase?.profit < 0 ? 'lost' : '' },
     { label: 'Ср. запас (линия − итог)', value: stats.avgMargin != null ? stats.avgMargin : '—', cls: '' },
     { label: 'Ср. итог дня', value: stats.avgActualTotal != null ? stats.avgActualTotal : '—', cls: '' },
-    { label: 'Прибыль (флэт)', value: bankroll.profit > 0 ? `+${bankroll.profit}` : bankroll.profit, cls: bankroll.profit > 0 ? 'win' : bankroll.profit < 0 ? 'lost' : '' },
-    { label: 'ROI (к обороту)', value: bankroll.bets ? bankroll.roi + '%' : '—', cls: bankroll.profit > 0 ? 'win' : bankroll.profit < 0 ? 'lost' : '' },
-    { label: 'Макс. просадка', value: bankroll.bets ? bankroll.maxDrawdown + '%' : '—', cls: '' },
+    { label: 'Макс. просадка (★)', value: bankroll.bets ? bankroll.maxDrawdown + '%' : '—', cls: '' },
   ]
   const cardsHtml = cards.map((c) => `<div class="stat ${c.cls}"><span>${c.label}</span><b>${c.value}</b></div>`).join('')
 
   const bankrollHtml = `
     <div class="bankroll">
-      Эмуляция флэта: старт <b>${bankroll.startBank}</b> · ставка <b>${bankroll.stake}</b> · ставок <b>${bankroll.bets}</b> ·
-      итог <b>${bankroll.final}</b> (<span class="${bankroll.profit > 0 ? 'pos' : bankroll.profit < 0 ? 'neg' : ''}">${bankroll.profit > 0 ? '+' : ''}${bankroll.profit}</span>)
+      <b>★ Стратегия (максимальная линия):</b> старт ${bankroll.startBank} · ставка ${bankroll.stake} · ставок ${bankroll.bets} ·
+      итог ${bankroll.final} (<span class="${bankroll.profit > 0 ? 'pos' : bankroll.profit < 0 ? 'neg' : ''}">${bankroll.profit > 0 ? '+' : ''}${bankroll.profit}</span>)
+      &nbsp;·&nbsp;
+      <b>Базовая линия:</b> ставок ${bankrollBase?.bets ?? 0} ·
+      итог ${bankrollBase?.final ?? '—'} (<span class="${bankrollBase?.profit > 0 ? 'pos' : bankrollBase?.profit < 0 ? 'neg' : ''}">${bankrollBase?.profit > 0 ? '+' : ''}${bankrollBase?.profit ?? '—'}</span>)
     </div>`
 
   const chartOpts = snapDays
@@ -435,27 +442,106 @@ function buildStats(stats, bankroll, snapDays) {
     .slice()
     .reverse()
     .map((d) => {
-      const res = d.won === true ? '<span class="bet-status won">✓</span>' : d.won === false ? '<span class="bet-status lost">✗</span>' : '<span class="bet-status pending">…</span>'
-      return `<tr>
+      const mark = (won) =>
+        won === true ? '<span class="bet-status won">✓</span>' : won === false ? '<span class="bet-status lost">✗</span>' : '<span class="bet-status pending">…</span>'
+      const baseBet = d.baseLine != null ? `Б ${d.baseLine} @ ${odds(d.baseUnderOdds)}` : '—'
+      // Запас: положительный — выиграли с запасом, отрицательный — не хватило.
+      const margin = d.margin
+      const marginText = margin == null ? '—' : `${margin > 0 ? '+' : ''}${margin}`
+      const marginCls = margin == null ? '' : margin >= 0 ? 'pos' : 'neg'
+      // Голы на матч: сравниваем с нормой дня (базовая линия ÷ матчи).
+      const perMatch = d.perMatch != null ? d.perMatch : '—'
+      const hot = d.perMatch != null && d.normPerMatch != null && d.perMatch > d.normPerMatch
+      const otInfo = d.otCount || d.soCount ? `ОТ ${d.otCount} · БУЛ ${d.soCount}` : '—'
+      // Подсказка: почему такой результат.
+      const hint = buildHint(d)
+      return `<tr${hint ? ` title="${hint}"` : ''}>
         <td>${d.date}</td>
         <td>${d.league}</td>
         <td>М ${d.maxLine} @ ${odds(d.underOdds)}</td>
+        <td>${baseBet}</td>
+        <td>${d.matchCount || '—'}</td>
         <td>${d.actualTotal ?? '—'}</td>
-        <td>${res}</td>
+        <td class="${hot ? 'hot' : ''}">${perMatch}</td>
+        <td class="${marginCls}">${marginText}</td>
+        <td>${otInfo}</td>
+        <td>${mark(d.won)}</td>
+        <td>${mark(d.baseWon)}</td>
       </tr>`
     })
     .join('')
+
+  // Как стратегия ведёт себя при разном числе матчей в дне.
+  const bucketsHtml = (byMatchCount ?? [])
+    .filter((b) => b.days > 0)
+    .map((b) => {
+      const rate = b.winRate != null ? pct(b.winRate, 0) : '—'
+      const cls = b.winRate == null ? '' : b.winRate >= 0.5 ? 'pos' : 'neg'
+      return `<tr>
+        <td>${b.label}</td>
+        <td>${b.days}</td>
+        <td class="${cls}">${b.wins} / ${b.losses}</td>
+        <td class="${cls}">${rate}</td>
+        <td class="${b.avgMargin >= 0 ? 'pos' : 'neg'}">${b.avgMargin > 0 ? '+' : ''}${b.avgMargin}</td>
+        <td>${b.avgPerMatch ?? '—'}</td>
+      </tr>`
+    })
+    .join('')
+  const bucketsBlock = bucketsHtml
+    ? `<div class="chart-block">
+        <p class="snap-title">Стратегия в зависимости от числа матчей в дне</p>
+        <p class="caption">Запас линии над средним примерно постоянный, а разброс суммы растёт как √n — поэтому в дни с большим числом матчей «тотал меньше максимума» срабатывает реже.</p>
+        <div class="table-scroll">
+          <table class="stats-table">
+            <thead><tr><th>Матчей в дне</th><th>Ставок</th><th>Выиграла/проиграла</th><th>Процент</th><th>Ср. запас</th><th>Гол/матч</th></tr></thead>
+            <tbody>${bucketsHtml}</tbody>
+          </table>
+        </div>
+      </div>`
+    : ''
 
   return `<section class="stats">
     <h2>Статистика · «тотал меньше максимума»</h2>
     <div class="stats-grid">${cardsHtml}</div>
     ${bankrollHtml}
+    ${bucketsBlock}
     ${chartHtml}
-    <table class="stats-table">
-      <thead><tr><th>Дата</th><th>Лига</th><th>Ставка</th><th>Итог</th><th>Результат</th></tr></thead>
-      <tbody>${rows}</tbody>
-    </table>
+    <div class="table-scroll">
+      <table class="stats-table">
+        <thead><tr><th>Дата</th><th>Лига</th><th>★ Ставка</th><th>Базовая линия</th><th>Матчей</th><th>Итог</th><th>Гол/матч</th><th>Запас ★</th><th>ОТ/БУЛ</th><th>★</th><th>База</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
   </section>`
+}
+
+// Короткое пояснение по дню: из-за чего такой результат.
+function buildHint(d) {
+  const parts = []
+  if (d.actualTotal != null && d.maxLine != null) {
+    const diff = Number((d.actualTotal - d.maxLine).toFixed(1))
+    parts.push(
+      diff > 0
+        ? `итог выше линии на ${diff} гола — ставка «меньше» проиграла`
+        : diff < 0
+          ? `итог ниже линии на ${Math.abs(diff)} гола — ставка выиграла с запасом`
+          : 'итог ровно на линии — ставка «меньше» проиграла (нужно строго меньше)',
+    )
+  }
+  if (d.perMatch != null && d.normPerMatch != null) {
+    parts.push(
+      d.perMatch > d.normPerMatch
+        ? `день результативнее нормы: ${d.perMatch} гола на матч при ${d.normPerMatch}`
+        : `день в пределах нормы: ${d.perMatch} гола на матч при ${d.normPerMatch}`,
+    )
+  }
+  if (d.matchCount && d.maxLine != null) {
+    parts.push(`на матч приходилось ${(d.maxLine / d.matchCount).toFixed(2)} гола по линии`)
+  }
+  if (d.matchCount) parts.push(`матчей в дне: ${d.matchCount}`)
+  if (d.otCount) parts.push(`в овертайме: ${d.otCount}`)
+  if (d.soCount) parts.push(`в буллитах: ${d.soCount}`)
+  return parts.join('; ')
 }
 
 function drawChart(canvas, snapDays, date) {
@@ -568,7 +654,7 @@ async function renderStats(preloadedHistory) {
     return
   }
   const snapDays = (h.history ?? []).filter((e) => (e.snapshots ?? []).length)
-  statsEl.innerHTML = buildStats(s.stats, s.bankroll, snapDays)
+  statsEl.innerHTML = buildStats(s.stats, s.bankroll, s.bankrollBase, s.byMatchCount, snapDays)
   // Сбой отрисовки графика не должен стирать саму статистику.
   try {
     bindChart(snapDays)

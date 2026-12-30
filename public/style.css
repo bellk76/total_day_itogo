@@ -734,6 +734,30 @@ h1 .sub {
   font-weight: 500;
 }
 
+.stats-table td:nth-child(4) {
+  color: #6b7280;
+}
+
+.table-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.stats-table .pos {
+  color: #16a34a;
+  font-weight: 600;
+}
+
+.stats-table .neg {
+  color: #dc2626;
+  font-weight: 600;
+}
+
+.stats-table .hot {
+  color: #b45309;
+  font-weight: 600;
+}
+
 .caption {
   color: #6b7280;
   font-size: 14px;
@@ -867,6 +891,18 @@ h1 .sub {
 
 [data-theme='dark'] .reg-hint {
   color: #9aa3af;
+}
+
+[data-theme='dark'] .stats-table .pos {
+  color: #4ade80;
+}
+
+[data-theme='dark'] .stats-table .neg {
+  color: #f87171;
+}
+
+[data-theme='dark'] .stats-table .hot {
+  color: #fbbf24;
 }
 
 [data-theme='dark'] .finished-badge {
