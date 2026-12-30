@@ -12,7 +12,7 @@ import { readFile, writeFile, appendFile, mkdir, stat } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { loadDailyTotals, moscowDate, maxTotalBet, refreshMatchStatus } from './lib/fonbet.mjs'
-import { loadStore, upsert, keyOf, saveStore, migrateStoreFile, activeRows } from './lib/store.mjs'
+import { loadStore, upsert, keyOf, saveStore, migrateStoreFile, activeRows, isDuplicateDay } from './lib/store.mjs'
 import { resolveResults, applyMatchStates } from './lib/results.mjs'
 import { resolvePastResult, resultsFromBackfill, dayResultFromMatches, canRetryResult } from './lib/dayresult.mjs'
 import { computeStats, simulateBankroll } from './lib/stats.mjs'
@@ -125,6 +125,16 @@ async function refresh() {
           if (dayResult) {
             rec.result = dayResult
             rec.actualTotal = dayResult.actualTotal
+            // Счета матчей — чтобы день сразу появился в истории с результатами.
+            rec.results = (rec.matches ?? []).map((m) => ({
+              home: m.home,
+              away: m.away,
+              hs: m.score?.home ?? null,
+              as: m.score?.away ?? null,
+              outcome: m.outcome ?? null,
+              regTotal: m.regTotal ?? null,
+              regScore: m.regScore ?? null,
+            }))
           }
         }
         changed = true
@@ -165,6 +175,8 @@ async function refresh() {
 }
 
 // Добавляет прошедшие дни из API, не трогая уже сохранённые записи (с линиями).
+// Пропускаем день, если он уже есть: по дате, по московской метке дня
+// (у НХЛ API даты по ET, у нас по Москве) или по набору матчей.
 async function mergeBackfill(rows) {
   if (!rows.length) return
   const store = await loadStore()
@@ -172,8 +184,10 @@ async function mergeBackfill(rows) {
   for (const row of rows) {
     const key = keyOf(row)
     if (store.records[key]) continue
+    if (isDuplicateDay(Object.values(store.records), row)) continue
     const now = new Date().toISOString()
-    store.records[key] = { ...row, createdAt: now, updatedAt: now, captured: false }
+    const { mskDate, ...rest } = row
+    store.records[key] = { ...rest, createdAt: now, updatedAt: now, captured: false }
     added += 1
   }
   if (added > 0) await saveStore(store)
@@ -253,7 +267,10 @@ async function apiHistory() {
   const today = moscowDate()
   const out = []
   for (const [key, record] of Object.entries(store.records)) {
-    if (record.date >= today) continue // только прошедшие дни
+    // Прошедшие дни — всегда; сегодняшний день попадает в историю сразу,
+    // как только доиграл последний матч (результат уже посчитан).
+    const finishedToday = record.date === today && record.result?.complete
+    if (record.date > today && !finishedToday) continue
     const bet = maxTotalBet(record) // null, если это backfill-день без линии Фонбета
     let actualTotal = record.result?.actualTotal ?? null
     let won = record.result?.won ?? null

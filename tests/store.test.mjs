@@ -4,6 +4,39 @@ import assert from 'node:assert/strict'
 import { readFile, writeFile, readdir } from 'node:fs/promises'
 import path from 'node:path'
 import { makeTempDataDir, removeTempDataDir, prepareStore, importStore } from './helpers.mjs'
+import { isDuplicateDay, keyFor } from '../lib/store.mjs'
+
+test('isDuplicateDay: тот же набор матчей — дубль', () => {
+  const records = [
+    { league: 'НХЛ', date: '2026-12-30', matches: [{ home: 'Авангард', away: 'Нефтехимик' }] },
+  ]
+  const row = {
+    league: 'НХЛ',
+    date: '2026-12-29',
+    matches: [{ home: 'Авангард', away: 'Нефтехимик' }],
+  }
+  assert.equal(isDuplicateDay(records, row), true)
+})
+
+test('isDuplicateDay: московская метка дня уже есть — дубль', () => {
+  const records = [{ league: 'НХЛ', date: '2026-12-30', matches: [] }]
+  const row = { league: 'НХЛ', date: '2026-12-29', mskDate: '2026-12-30', matches: [] }
+  assert.equal(isDuplicateDay(records, row), true)
+})
+
+test('isDuplicateDay: другой день — не дубль', () => {
+  const records = [{ league: 'НХЛ', date: '2026-12-30', matches: [{ home: 'A', away: 'B' }] }]
+  const row = { league: 'НХЛ', date: '2026-12-29', mskDate: '2026-12-29', matches: [{ home: 'C', away: 'D' }] }
+  assert.equal(isDuplicateDay(records, row), false)
+})
+
+test('keyFor: разные дни на одну московскую дату не затирают друг друга', () => {
+  const store = { records: { 'НХЛ|2026-12-27': { id: 111, league: 'НХЛ', date: '2026-12-27' } } }
+  const same = { id: 111, league: 'НХЛ', date: '2026-12-27' }
+  const other = { id: 222, league: 'НХЛ', date: '2026-12-27' }
+  assert.equal(keyFor(store, same), 'НХЛ|2026-12-27', 'тот же день — тот же ключ')
+  assert.equal(keyFor(store, other), 'НХЛ|2026-12-27#222', 'другой день — отдельный ключ')
+})
 
 function row(date, over = 1.77, under = 1.93, line = '20.5') {
   return {
