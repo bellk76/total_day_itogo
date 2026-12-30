@@ -157,9 +157,14 @@ function balancedTotal(r) {
 // Самая высокая линия тотала (для стратегии «меньше максимума»).
 function maxTotal(r) {
   let best = null
+  let bestLine = -Infinity
   for (const t of r.totals ?? []) {
     const line = Number(t.line)
-    if (best == null || line > best.line) best = t
+    if (!Number.isFinite(line)) continue
+    if (best == null || line > bestLine) {
+      bestLine = line
+      best = t
+    }
   }
   return best
 }
@@ -183,20 +188,25 @@ function rowCard(r) {
 
   const list = r.matches ?? []
   const liveCount = list.filter((m) => m.status === 'live').length
-  const finishedCount = list.filter((m) => m.status === 'finished').length
-  // Текущий итог дня по основному времени (только по матчам, которые уже начались).
+  // Текущий итог дня по основному времени (только по матчам, у которых уже есть счёт).
   const scored = list.filter(
-    (m) => (m.status === 'live' || m.status === 'finished') && typeof m.regTotal === 'number',
+    (m) => (m.status === 'live' || m.status === 'finished') && Number.isFinite(m.regTotal),
   )
   const liveSum = scored.reduce((s, m) => s + m.regTotal, 0)
   // Серверный вердикт приоритетнее: он появляется сразу, как доиграл последний матч.
   const serverDone = r.result?.complete === true
-  const allFinished = serverDone || (list.length > 0 && finishedCount === list.length)
+  // День считается сыгранным только когда у ВСЕХ матчей есть финальный счёт.
+  // Статус «finished» без счёта не должен рисовать «итог дня» и вердикт.
+  const allScored =
+    list.length > 0 &&
+    list.every((m) => m.status === 'finished' && Number.isFinite(m.regTotal) && m.score)
+  const allFinished = serverDone || allScored
   const totalSoFar = serverDone ? r.result.actualTotal : liveSum
   const verdictLine = serverDone && r.result.maxLine != null ? r.result.maxLine : max?.line
+  const verdictLineNum = Number(verdictLine)
   const verdict =
-    allFinished && verdictLine != null
-      ? totalSoFar < Number(verdictLine)
+    allFinished && Number.isFinite(verdictLineNum)
+      ? totalSoFar < verdictLineNum
         ? 'выиграла ✓'
         : 'проиграла ✗'
       : null
@@ -327,10 +337,10 @@ async function renderHistory(preloaded) {
       else if (!e.complete) result = '<span class="bet-status pending">ожидает</span>'
       else if (e.won) result = '<span class="bet-status won">выиграла ✓</span>'
       else result = '<span class="bet-status lost">проиграла ✗</span>'
-      const actual = e.actualTotal != null ? `${e.actualTotal} ${goals(e.actualTotal)}` : '—'
+      const actual = e.actualTotal != null ? `<b>${e.actualTotal}</b> ${goals(e.actualTotal)}` : '—'
       const betLabel =
         e.maxLine != null
-          ? `меньше <b>${e.maxLine}</b> @ ${odds(e.underOdds)}${e.baseLine != null ? ` · база ${e.baseLine}` : ''}`
+          ? `меньше <b>${e.maxLine}</b> @ ${odds(e.underOdds)}${e.baseLine != null ? ` · база <b>${e.baseLine}</b>` : ''}`
           : 'линия не зафиксирована'
       const matchList = (e.results ?? [])
         .map((m) => {

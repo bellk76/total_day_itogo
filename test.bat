@@ -11,9 +11,9 @@ if errorlevel 1 (
   exit /b 1
 )
 
-echo Running tests: node --test tests/
+echo Running tests: node --test
 echo.
-node --test tests/
+node --test
 if errorlevel 1 (
   echo.
   echo [FAIL] Tests failed.

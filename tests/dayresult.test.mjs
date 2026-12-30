@@ -84,10 +84,10 @@ test('dayResultFromMatches: все матчи сыграны — итог и в�
   const record = {
     ...DAY_WITH_LINE,
     matches: [
-      { status: 'finished', regTotal: 3 },
-      { status: 'finished', regTotal: 4 },
-      { status: 'finished', regTotal: 1 },
-      { status: 'finished', regTotal: 1 },
+      { status: 'finished', regTotal: 3, score: { home: 2, away: 1 } },
+      { status: 'finished', regTotal: 4, score: { home: 2, away: 2 } },
+      { status: 'finished', regTotal: 1, score: { home: 1, away: 0 } },
+      { status: 'finished', regTotal: 1, score: { home: 0, away: 1 } },
     ],
   }
   const r = dayResultFromMatches(record)
@@ -102,8 +102,8 @@ test('dayResultFromMatches: итог выше линии — ставка про
   const record = {
     ...DAY_WITH_LINE,
     matches: [
-      { status: 'finished', regTotal: 20 },
-      { status: 'finished', regTotal: 5 },
+      { status: 'finished', regTotal: 20, score: { home: 10, away: 10 } },
+      { status: 'finished', regTotal: 5, score: { home: 3, away: 2 } },
     ],
   }
   const r = dayResultFromMatches(record)
@@ -112,11 +112,37 @@ test('dayResultFromMatches: итог выше линии — ставка про
 })
 
 test('dayResultFromMatches: без линии Фонбета вердикт не выставляется', () => {
-  const record = { league: 'КХЛ', totals: [], matches: [{ status: 'finished', regTotal: 3 }] }
+  const record = {
+    league: 'КХЛ',
+    totals: [],
+    matches: [{ status: 'finished', regTotal: 3, score: { home: 2, away: 1 } }],
+  }
   const r = dayResultFromMatches(record)
   assert.equal(r.actualTotal, 3)
   assert.equal(r.maxLine, null)
   assert.equal(r.won, null)
+})
+
+test('dayResultFromMatches: статус finished без счёта — вердикта нет', () => {
+  const record = {
+    ...DAY_WITH_LINE,
+    matches: [
+      { status: 'finished', regTotal: 3, score: { home: 2, away: 1 } },
+      { status: 'finished', regTotal: null, score: null },
+    ],
+  }
+  assert.equal(dayResultFromMatches(record), null)
+})
+
+test('dayResultFromMatches: regTotal NaN/0 доигранный матч не ломает итог', () => {
+  const record = {
+    ...DAY_WITH_LINE,
+    matches: [
+      { status: 'finished', regTotal: NaN, score: { home: 0, away: 0 } },
+      { status: 'finished', regTotal: 5, score: { home: 3, away: 2 } },
+    ],
+  }
+  assert.equal(dayResultFromMatches(record), null)
 })
 
 // --- Счётчик попыток для не доигранных дней ---

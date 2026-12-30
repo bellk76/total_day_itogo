@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-30T12:04:01.519Z",
+  "updatedAt": "2026-12-30T19:54:35.096Z",
   "records": {
     "КХЛ|2026-12-29": {
       "id": 71164522,
@@ -2280,11 +2280,19 @@
             "over": 2,
             "under": 1.8
           },
-          "status": "upcoming",
-          "score": null,
+          "status": "finished",
+          "score": {
+            "home": 4,
+            "away": 2
+          },
           "timer": null,
-          "state": "upcoming",
-          "regTotal": 0
+          "state": "finished",
+          "regTotal": 6,
+          "outcome": "REG",
+          "regScore": {
+            "home": 4,
+            "away": 2
+          }
         },
         {
           "id": 71128287,
@@ -2296,11 +2304,19 @@
             "over": 1.93,
             "under": 1.82
           },
-          "status": "upcoming",
-          "score": null,
+          "status": "finished",
+          "score": {
+            "home": 5,
+            "away": 2
+          },
           "timer": null,
-          "state": "upcoming",
-          "regTotal": 0
+          "state": "finished",
+          "regTotal": 7,
+          "outcome": "REG",
+          "regScore": {
+            "home": 5,
+            "away": 2
+          }
         },
         {
           "id": 71128303,
@@ -2312,11 +2328,19 @@
             "over": 1.8,
             "under": 2
           },
-          "status": "upcoming",
-          "score": null,
+          "status": "finished",
+          "score": {
+            "home": 1,
+            "away": 3
+          },
           "timer": null,
-          "state": "upcoming",
-          "regTotal": 0
+          "state": "finished",
+          "regTotal": 4,
+          "outcome": "REG",
+          "regScore": {
+            "home": 1,
+            "away": 3
+          }
         },
         {
           "id": 71128308,
@@ -2328,9 +2352,19 @@
             "over": 2,
             "under": 1.75
           },
-          "status": "upcoming",
-          "score": null,
-          "timer": null
+          "status": "finished",
+          "score": {
+            "home": 3,
+            "away": 2
+          },
+          "timer": null,
+          "state": "finished",
+          "outcome": "REG",
+          "regScore": {
+            "home": 3,
+            "away": 2
+          },
+          "regTotal": 5
         }
       ],
       "totals": [
@@ -2505,7 +2539,91 @@
           "over": 1.72,
           "under": 2
         }
-      }
+      },
+      "result": {
+        "actualTotal": 33,
+        "maxLine": 33.5,
+        "underOdds": 1.28,
+        "won": true,
+        "complete": true,
+        "rule": "reg+ot",
+        "resolvedAt": "2026-12-30T19:51:19.067Z"
+      },
+      "actualTotal": 33,
+      "results": [
+        {
+          "home": "Амур",
+          "away": "ХК Сочи",
+          "hs": 4,
+          "as": 3,
+          "outcome": "REG",
+          "regTotal": 7,
+          "regScore": {
+            "home": 4,
+            "away": 3
+          }
+        },
+        {
+          "home": "Адмирал",
+          "away": "Сибирь",
+          "hs": 1,
+          "as": 3,
+          "outcome": "REG",
+          "regTotal": 4,
+          "regScore": {
+            "home": 1,
+            "away": 3
+          }
+        },
+        {
+          "home": "Автомобилист",
+          "away": "Металлург Мг",
+          "hs": 4,
+          "as": 2,
+          "outcome": "REG",
+          "regTotal": 6,
+          "regScore": {
+            "home": 4,
+            "away": 2
+          }
+        },
+        {
+          "home": "Торпедо НН",
+          "away": "Северсталь",
+          "hs": 5,
+          "as": 2,
+          "outcome": "REG",
+          "regTotal": 7,
+          "regScore": {
+            "home": 5,
+            "away": 2
+          }
+        },
+        {
+          "home": "Локомотив Ярославль",
+          "away": "Ак Барс",
+          "hs": 1,
+          "as": 3,
+          "outcome": "REG",
+          "regTotal": 4,
+          "regScore": {
+            "home": 1,
+            "away": 3
+          }
+        },
+        {
+          "home": "Динамо Минск",
+          "away": "Лада",
+          "hs": 3,
+          "as": 2,
+          "outcome": "REG",
+          "regTotal": 5,
+          "regScore": {
+            "home": 3,
+            "away": 2
+          }
+        }
+      ]
     },
     "НХЛ|2026-12-31": {
       "id": 71199607,
@@ -2521,14 +2639,18 @@
           "away": "Вашингтон",
           "start": "2026-12-30T21:00:00.000Z",
           "total": {
-            "line": "6",
-            "over": 2.05,
-            "under": 1.72
+            "line": "5.5",
+            "over": 1.75,
+            "under": 2.07
           },
           "status": "upcoming",
           "score": null,
           "timer": null,
-          "state": "upcoming"
+          "state": "upcoming",
+          "outcome": null,
+          "regScore": null,
+          "otScore": null,
+          "regTotal": null
         },
         {
           "id": 71180673,
@@ -2537,13 +2659,17 @@
           "start": "2026-12-31T00:00:00.000Z",
           "total": {
             "line": "6",
-            "over": 1.77,
-            "under": 2
+            "over": 1.8,
+            "under": 1.97
           },
           "status": "upcoming",
           "score": null,
           "timer": null,
-          "state": "upcoming"
+          "state": "upcoming",
+          "outcome": null,
+          "regScore": null,
+          "otScore": null,
+          "regTotal": null
         },
         {
           "id": 71180750,
@@ -2558,7 +2684,11 @@
           "status": "upcoming",
           "score": null,
           "timer": null,
-          "state": "upcoming"
+          "state": "upcoming",
+          "outcome": null,
+          "regScore": null,
+          "otScore": null,
+          "regTotal": null
         },
         {
           "id": 71180781,
@@ -2568,12 +2698,16 @@
           "total": {
             "line": "6",
             "over": 1.8,
-            "under": 1.97
+            "under": 1.95
           },
           "status": "upcoming",
           "score": null,
           "timer": null,
-          "state": "upcoming"
+          "state": "upcoming",
+          "outcome": null,
+          "regScore": null,
+          "otScore": null,
+          "regTotal": null
         },
         {
           "id": 71180834,
@@ -2582,20 +2716,24 @@
           "start": "2026-12-31T03:00:00.000Z",
           "total": {
             "line": "6",
-            "over": 1.98,
-            "under": 1.78
+            "over": 1.9,
+            "under": 1.85
           },
           "status": "upcoming",
           "score": null,
           "timer": null,
-          "state": "upcoming"
+          "state": "upcoming",
+          "outcome": null,
+          "regScore": null,
+          "otScore": null,
+          "regTotal": null
         }
       ],
       "totals": [
         {
           "line": "27.5",
-          "over": 1.37,
-          "under": 2.85,
+          "over": 1.35,
+          "under": 2.9,
           "main": false
         },
         {
@@ -2606,8 +2744,8 @@
         },
         {
           "line": "29.5",
-          "over": 1.68,
-          "under": 2.05,
+          "over": 1.67,
+          "under": 2.07,
           "main": false
         },
         {
@@ -2618,25 +2756,25 @@
         },
         {
           "line": "31.5",
-          "over": 2.23,
-          "under": 1.58,
+          "over": 2.2,
+          "under": 1.6,
           "main": false
         },
         {
           "line": "32.5",
-          "over": 2.65,
-          "under": 1.43,
+          "over": 2.55,
+          "under": 1.45,
           "main": false
         },
         {
           "line": "33.5",
-          "over": 3.2,
-          "under": 1.3,
+          "over": 3,
+          "under": 1.33,
           "main": false
         }
       ],
       "createdAt": "2026-12-30T09:32:26.067Z",
-      "updatedAt": "2026-12-30T12:04:01.519Z",
+      "updatedAt": "2026-12-30T19:54:35.096Z",
       "captured": true,
       "snapshots": [
         {
@@ -2797,13 +2935,107 @@
               "main": false
             }
           ]
+        },
+        {
+          "at": "2026-12-30T19:51:18.649Z",
+          "totals": [
+            {
+              "line": "27.5",
+              "over": 1.35,
+              "under": 2.9,
+              "main": false
+            },
+            {
+              "line": "28.5",
+              "over": 1.5,
+              "under": 2.4,
+              "main": false
+            },
+            {
+              "line": "29.5",
+              "over": 1.67,
+              "under": 2.07,
+              "main": false
+            },
+            {
+              "line": "30.5",
+              "over": 1.9,
+              "under": 1.8,
+              "main": true
+            },
+            {
+              "line": "31.5",
+              "over": 2.2,
+              "under": 1.6,
+              "main": false
+            },
+            {
+              "line": "32.5",
+              "over": 2.65,
+              "under": 1.43,
+              "main": false
+            },
+            {
+              "line": "33.5",
+              "over": 3,
+              "under": 1.33,
+              "main": false
+            }
+          ]
+        },
+        {
+          "at": "2026-12-30T19:54:35.096Z",
+          "totals": [
+            {
+              "line": "27.5",
+              "over": 1.35,
+              "under": 2.9,
+              "main": false
+            },
+            {
+              "line": "28.5",
+              "over": 1.5,
+              "under": 2.4,
+              "main": false
+            },
+            {
+              "line": "29.5",
+              "over": 1.67,
+              "under": 2.07,
+              "main": false
+            },
+            {
+              "line": "30.5",
+              "over": 1.9,
+              "under": 1.8,
+              "main": true
+            },
+            {
+              "line": "31.5",
+              "over": 2.2,
+              "under": 1.6,
+              "main": false
+            },
+            {
+              "line": "32.5",
+              "over": 2.55,
+              "under": 1.45,
+              "main": false
+            },
+            {
+              "line": "33.5",
+              "over": 3,
+              "under": 1.33,
+              "main": false
+            }
+          ]
         }
       ],
       "line": {
         "max": {
           "line": 33.5,
-          "over": 3.2,
-          "under": 1.3
+          "over": 3,
+          "under": 1.33
         },
         "base": {
           "line": 30.5,

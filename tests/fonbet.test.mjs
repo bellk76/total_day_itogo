@@ -84,10 +84,10 @@ test('refreshMatchStatus: идёт матч — live со счётом и тай
   assert.equal(m.timer, '12:34')
 })
 
-test('refreshMatchStatus: матч пропал из выдачи, но давно начался — завершён', () => {
+test('refreshMatchStatus: матч пропал из выдачи без счёта — не выдумываем «завершён»', () => {
   const rec = makeRecord()
   refreshMatchStatus(rec, JSON_WITH_LIVE)
-  assert.equal(rec.matches[0].status, 'finished', 'статус не должен навсегда оставаться live')
+  assert.equal(rec.matches[0].status, 'live', 'без финального счёта статус не должен выдумываться')
   assert.equal(rec.matches[0].timer, null)
 })
 

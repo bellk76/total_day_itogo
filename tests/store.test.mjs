@@ -150,8 +150,10 @@ test('upsert: если ничего не изменилось, файл не п�
   assert.equal(second.updatedAt, updatedAt, 'updatedAt не изменился — запись не было')
 })
 
-test('activeRows: прошедшие дни отсекаются, будущие остаются', async () => {
-  const { activeRows } = await importStore(await makeTempDataDir())
+test('activeRows: прошедшие дни отсекаются, будущие остаются', async (t) => {
+  const dir = await makeTempDataDir()
+  t.after(() => removeTempDataDir(dir))
+  const { activeRows } = await importStore(dir)
   const rows = [row('2026-12-28'), row('2026-12-29'), row('2026-12-30')]
   assert.deepEqual(
     activeRows(rows, '2026-12-29').map((r) => r.date),
