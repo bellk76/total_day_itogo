@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url'
 import { loadDailyTotals, moscowDate, maxTotalBet, refreshMatchStatus } from './lib/fonbet.mjs'
 import { loadStore, upsert, keyOf, saveStore, migrateStoreFile, activeRows, isDuplicateDay } from './lib/store.mjs'
 import { resolveResults, applyMatchStates } from './lib/results.mjs'
-import { resolvePastResult, resultsFromBackfill, dayResultFromMatches, canRetryResult } from './lib/dayresult.mjs'
+import { resolvePastResult, resultsFromBackfill, resultsFromMatches, dayResultFromMatches, canRetryResult } from './lib/dayresult.mjs'
 import { computeStats, simulateBankroll, statsByMatchCount } from './lib/stats.mjs'
 import { backfill } from './lib/backfill.mjs'
 
@@ -277,7 +277,7 @@ async function apiHistory() {
     let actualTotal = record.result?.actualTotal ?? null
     let won = record.result?.won ?? null
     let complete = record.result?.complete ?? false
-    let results = record.results ?? (record.backfilled ? resultsFromBackfill(record).results : [])
+    let results = record.results ?? resultsFromMatches(record)
     let error = null
 
     if (!complete && !OFFLINE && canRetryResult(record)) {

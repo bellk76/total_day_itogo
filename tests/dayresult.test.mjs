@@ -1,7 +1,7 @@
 // Тесты итога дня и вердикта стратегии «тотал меньше максимума».
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { buildResult, resultsFromBackfill, dayResultFromMatches, canRetryResult } from '../lib/dayresult.mjs'
+import { buildResult, resultsFromBackfill, resultsFromMatches, dayResultFromMatches, canRetryResult } from '../lib/dayresult.mjs'
 
 const CAPTURED = {
   league: 'НХЛ',
@@ -143,6 +143,22 @@ test('dayResultFromMatches: regTotal NaN/0 доигранный матч не л
     ],
   }
   assert.equal(dayResultFromMatches(record), null)
+})
+
+test('resultsFromMatches: восстанавливает счета из matches (captured и backfill)', () => {
+  const rec = {
+    matches: [
+      { home: 'А', away: 'Б', score: { home: 3, away: 2 }, outcome: 'REG', regTotal: 5, regScore: { home: 3, away: 2 } },
+      { home: 'В', away: 'Г', hs: 1, as: 3, outcome: 'SO' },
+    ],
+  }
+  const r = resultsFromMatches(rec)
+  assert.equal(r.length, 2)
+  assert.deepEqual(r[0], { home: 'А', away: 'Б', hs: 3, as: 2, outcome: 'REG', regScore: { home: 3, away: 2 }, regTotal: 5 })
+  assert.equal(r[1].hs, 1)
+  assert.equal(r[1].as, 3)
+  // 1:3 в серии буллитов → итог по правилам рынка = 3 (решающий буллит не в счёт).
+  assert.equal(r[1].regTotal, 3)
 })
 
 // --- Счётчик попыток для не доигранных дней ---
