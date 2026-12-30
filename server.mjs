@@ -251,7 +251,6 @@ async function apiStats() {
     stats,
     byMatchCount: statsByMatchCount(stats.days),
     bankroll: simulateBankroll(store.records),
-    bankrollBase: simulateBankroll(store.records, { strategy: 'base' }),
   }
 }
 
