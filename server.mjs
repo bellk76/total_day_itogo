@@ -22,7 +22,6 @@ const PORT = Number(process.env.PORT ?? 8787)
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), 'public')
 const STALE_MS = 60 * 60 * 1000 // час — обычный интервал
 const LIVE_MS = 5 * 60 * 1000 // 5 минут, когда идут матчи (нужен свежий live-счёт и вердикт)
-const SOON_MS = 15 * 60 * 1000 // 15 минут, когда матчи сегодня ещё не начались
 // Офлайн-режим: без запросов к Фонбету и API (используется автотестами).
 const OFFLINE = process.env.TOTAL_DAY_OFFLINE === '1'
 
@@ -380,20 +379,18 @@ const server = http.createServer(async (req, res) => {
 })
 
 /**
- * Планировщик обновлений: чем «горячее» день, тем чаще обновляем.
- * Когда идут матчи — раз в 5 минут (нужен свежий live-счёт и вердикт дня),
- * перед матчами — раз в 15 минут, в спокойное время — раз в час.
+ * Планировщик обновлений: когда идут матчи — раз в 5 минут
+ * (нужен свежий live-счёт и вердикт дня), в остальное время — раз в час.
  */
 async function scheduleNext() {
   let delay = STALE_MS
   try {
     const store = await loadStore()
-    const today = moscowDate()
-    const todayRec = Object.values(store.records).find((r) => r.date === today)
-    const matches = todayRec?.matches ?? []
-    const hasLive = matches.some((m) => m.status === 'live')
-    const hasUpcoming = matches.some((m) => m.status === 'upcoming')
-    delay = hasLive ? LIVE_MS : hasUpcoming ? SOON_MS : STALE_MS
+    // Live-матч может идти и после полуночи — тогда он в записи «вчерашнего» дня.
+    const hasLive = Object.values(store.records).some((r) =>
+      (r.matches ?? []).some((m) => m.status === 'live'),
+    )
+    delay = hasLive ? LIVE_MS : STALE_MS
   } catch {
     delay = STALE_MS
   }
