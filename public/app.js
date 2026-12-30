@@ -330,7 +330,7 @@ async function renderHistory(preloaded) {
       const actual = e.actualTotal != null ? `${e.actualTotal} ${goals(e.actualTotal)}` : '—'
       const betLabel =
         e.maxLine != null
-          ? `<b>М ${e.maxLine}</b> @ ${odds(e.underOdds)}${e.baseLine != null ? ` · база ${e.baseLine}` : ''}`
+          ? `меньше <b>${e.maxLine}</b> @ ${odds(e.underOdds)}${e.baseLine != null ? ` · база ${e.baseLine}` : ''}`
           : 'линия не зафиксирована'
       const matchList = (e.results ?? [])
         .map((m) => {
@@ -443,9 +443,9 @@ function buildStats(stats, bankroll, byMatchCount, snapDays) {
       return `<tr${hint ? ` title="${hint}"` : ''}>
         <td>${d.date}</td>
         <td>${d.league}</td>
-        <td>М ${d.maxLine} @ ${odds(d.underOdds)}</td>
+        <td>меньше <b>${d.maxLine}</b> @ ${odds(d.underOdds)}</td>
         <td>${d.matchCount || '—'}</td>
-        <td>${d.actualTotal ?? '—'}</td>
+        <td><b>${d.actualTotal ?? '—'}</b></td>
         <td class="${hot ? 'hot' : ''}">${perMatch}</td>
         <td class="${marginCls}">${marginText}</td>
         <td>${otInfo}</td>
@@ -495,6 +495,13 @@ function buildStats(stats, bankroll, byMatchCount, snapDays) {
         <tbody>${rows}</tbody>
       </table>
     </div>
+    <p class="caption stats-legend">
+      <b>Ставка</b> — «меньше <i>линии</i> @ <i>коэффициент</i>», где линия — максимальная линия тотала дня;
+      <b>Итог</b> — сумма голов по основному времени (без буллитов);
+      <b>Гол/матч</b> — среднее число голов на матч (подсвечено, если выше нормы дня);
+      <b>Запас</b> — линия минус итог: сколько голов оставалось (минус — не хватило);
+      <b>ОТ/БУЛ</b> — сколько матчей решились в овертайме и по буллитам.
+    </p>
   </section>`
 }
 

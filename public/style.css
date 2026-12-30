@@ -731,6 +731,16 @@ h1 .sub {
   font-size: 14px;
 }
 
+.stats-legend {
+  font-size: 12px;
+  line-height: 1.6;
+  margin: 10px 0 0;
+}
+
+.stats-legend b {
+  color: #4b5563;
+}
+
 /* ---------- Тёмная тема ---------- */
 [data-theme='dark'] {
   background: #0f141a;
@@ -870,6 +880,10 @@ h1 .sub {
 
 [data-theme='dark'] .stats-table .hot {
   color: #fbbf24;
+}
+
+[data-theme='dark'] .stats-legend b {
+  color: #d1d5db;
 }
 
 [data-theme='dark'] .finished-badge {
