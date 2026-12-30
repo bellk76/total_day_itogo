@@ -360,8 +360,13 @@ const server = http.createServer(async (req, res) => {
     return json(res, 200, await apiStats())
   }
   if (url.pathname === '/api/refresh' && req.method === 'POST') {
-    await refresh()
-    return json(res, 200, await apiTotalDay())
+    // 202 Accepted: обновление уходит в фон, клиент следит за прогрессом через /api/progress.
+    // Так кнопка не «висит» 20-30 секунд, а прогресс-полоса появляется мгновенно.
+    const alreadyRunning = refreshing
+    if (!alreadyRunning) {
+      refresh().catch((err) => log(`Ошибка фонового обновления: ${err.message}`))
+    }
+    return json(res, 202, { started: !alreadyRunning, running: true, progress })
   }
   if (url.pathname === '/api/history') {
     return json(res, 200, await apiHistory())

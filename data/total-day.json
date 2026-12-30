@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-30T09:56:50.027Z",
+  "updatedAt": "2026-12-30T09:59:24.800Z",
   "records": {
     "КХЛ|2026-12-29": {
       "id": 71164522,
@@ -2264,7 +2264,7 @@
             "home": 4,
             "away": 0
           },
-          "timer": "22:58",
+          "timer": "24:56",
           "state": "live",
           "regTotal": 4,
           "regScore": {
@@ -2287,7 +2287,7 @@
             "home": 0,
             "away": 1
           },
-          "timer": "18:12",
+          "timer": "19:30",
           "state": "live",
           "regTotal": 1,
           "regScore": {
@@ -2679,7 +2679,7 @@
         }
       ],
       "createdAt": "2026-12-30T09:32:26.067Z",
-      "updatedAt": "2026-12-30T09:56:50.027Z",
+      "updatedAt": "2026-12-30T09:59:24.800Z",
       "captured": true,
       "snapshots": [
         {

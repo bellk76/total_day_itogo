@@ -127,7 +127,9 @@ test('API: /api/total-day, /api/history, /api/progress и главная стр�
   assert.equal(progress.refreshing, false)
 
   const refreshRes = await fetch(`${server.base}/api/refresh`, { method: 'POST' })
-  assert.equal(refreshRes.status, 200)
+  assert.equal(refreshRes.status, 202, 'обновление запускается в фоне (202 Accepted)')
+  const refreshBody = await refreshRes.json()
+  assert.equal(typeof refreshBody.started, 'boolean')
 
   const pageRes = await fetch(`${server.base}/`)
   assert.equal(pageRes.status, 200)

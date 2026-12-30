@@ -592,15 +592,31 @@ async function load() {
   renderStats(historyData)
 }
 
+// Ждём завершения фонового обновления (сервер отвечает 202 и работает в фоне).
+async function waitForRefresh(timeoutMs = 180000) {
+  const started = Date.now()
+  while (Date.now() - started < timeoutMs) {
+    try {
+      const data = await (await fetch('/api/progress', { cache: 'no-store' })).json()
+      if (!data.refreshing) return true
+    } catch {
+      // сервер временно недоступен — пробуем ещё раз
+    }
+    await new Promise((r) => setTimeout(r, 500))
+  }
+  return false
+}
+
 async function refresh() {
   btn.disabled = true
   btn.textContent = 'Обновление…'
   renderProgress({ active: true, percent: 2, step: 'Запускаем обновление…', error: null })
   try {
     const res = await fetch('/api/refresh', { method: 'POST' })
-    const data = await res.json()
-    renderProgress(data.progress)
-    render(data)
+    if (!res.ok && res.status !== 202) throw new Error('HTTP ' + res.status)
+    renderProgress({ active: true, percent: 2, step: 'Обновляем данные…', error: null })
+    await waitForRefresh()
+    await load()
   } catch (e) {
     errorEl.textContent = 'Ошибка обновления: ' + e.message
     errorEl.hidden = false
@@ -608,7 +624,6 @@ async function refresh() {
     btn.disabled = false
     btn.textContent = 'Обновить данные'
   }
-  await load()
 }
 
 btn.addEventListener('click', refresh)
