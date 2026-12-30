@@ -224,9 +224,10 @@ async function updatePastResults() {
 function todayTomorrow(store) {
   const today = moscowDate()
   // Показываем сегодня, завтра и любые будущие дни, если Фонбет выложил линию заранее.
-  return activeRows(Object.values(store.records), today).sort((a, b) =>
-    String(a.start ?? '').localeCompare(String(b.start ?? '')),
-  )
+  // День, в котором доиграли все матчи, — это уже история: убираем его из карточек.
+  return activeRows(Object.values(store.records), today)
+    .filter((r) => !r.result?.complete)
+    .sort((a, b) => String(a.start ?? '').localeCompare(String(b.start ?? '')))
 }
 
 async function apiTotalDay() {

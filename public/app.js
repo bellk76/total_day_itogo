@@ -302,7 +302,8 @@ function render(data) {
   }
 
   if (!data.rows || data.rows.length === 0) {
-    app.innerHTML = '<p class="empty">Нет событий «тотал игрового дня» на сегодня/завтра.</p>'
+    app.innerHTML =
+      '<p class="empty">Активных игровых дней нет — сыгранные дни перенесены в историю ниже.</p>'
     return
   }
   app.innerHTML = data.rows.map(rowCard).join('')
