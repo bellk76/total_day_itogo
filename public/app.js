@@ -252,14 +252,6 @@ function rowCard(r) {
       ${runningBadge}
       <span class="date">${r.date} · ${fmtTime(r.start)} МСК</span>
     </header>
-    <div class="outcome">
-      <div class="side"><span>Хозяева</span><b>${odds(r.outcome.home)}</b></div>
-      <div class="side"><span>Ничья</span><b>${odds(r.outcome.draw)}</b></div>
-      <div class="side"><span>Гости</span><b>${odds(r.outcome.away)}</b></div>
-    </div>
-    <div class="double">
-      Двойной шанс: <b>1X ${odds(r.doubleChance.homeOrDraw)}</b> · <b>X2 ${odds(r.doubleChance.drawOrAway)}</b>
-    </div>
     <table class="totals">
       <thead>
         <tr><th>Тотал голов</th><th>Больше</th><th>Меньше</th></tr>

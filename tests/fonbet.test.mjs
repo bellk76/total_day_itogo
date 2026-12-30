@@ -171,3 +171,9 @@ test('parseDailyTotals: максимальная линия = стратегия
   const rows = parseDailyTotals(fakeFonbetJson(), ['НХЛ'])
   assert.equal(maxTotalBet(rows[0]).line, 33.5)
 })
+
+test('parseDailyTotals: исходы 1X2 и двойной шанс не разбираются (проект про тотал)', () => {
+  const rows = parseDailyTotals(fakeFonbetJson(), ['НХЛ'])
+  assert.equal(rows[0].outcome, undefined)
+  assert.equal(rows[0].doubleChance, undefined)
+})

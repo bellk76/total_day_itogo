@@ -70,6 +70,10 @@ test('upsert: новая запись получает метаданные и �
   assert.equal(rec.snapshots.length, 1)
   assert.equal(rec.line.max.line, 23.5)
   assert.equal(rec.line.base.line, 20.5)
+  // Проект про ТОТАЛ дня — исходы 1X2 и двойной шанс не храним.
+  assert.equal(rec.outcome, undefined)
+  assert.equal(rec.doubleChance, undefined)
+  assert.equal(rec.snapshots[0].outcome, undefined)
 })
 
 test('upsert: снимок добавляется только при изменении коэффициентов', async (t) => {

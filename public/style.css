@@ -166,38 +166,6 @@ h1 .sub {
   font-size: 13px;
 }
 
-.outcome {
-  display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
-  gap: 8px;
-  margin-bottom: 12px;
-}
-
-.side {
-  background: #f9fafb;
-  border: 1px solid #e5e7eb;
-  border-radius: 8px;
-  padding: 10px;
-  text-align: center;
-}
-
-.side span {
-  display: block;
-  color: #6b7280;
-  font-size: 12px;
-  margin-bottom: 4px;
-}
-
-.side b {
-  font-size: 20px;
-}
-
-.double {
-  font-size: 13px;
-  color: #374151;
-  margin-bottom: 12px;
-}
-
 .totals {
   width: 100%;
   border-collapse: collapse;
@@ -800,7 +768,6 @@ h1 .sub {
   border-color: #2a323d;
 }
 
-[data-theme='dark'] .side,
 [data-theme='dark'] .stat,
 [data-theme='dark'] .bankroll {
   background: #1c222b;
