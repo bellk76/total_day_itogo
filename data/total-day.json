@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-30T20:12:50.308Z",
+  "updatedAt": "2026-12-31T15:01:50.120Z",
   "records": {
     "КХЛ|2026-12-29": {
       "id": 71164522,
@@ -2643,14 +2643,17 @@
             "over": 1.75,
             "under": 2.07
           },
-          "status": "upcoming",
-          "score": null,
+          "status": "finished",
+          "score": {
+            "home": 2,
+            "away": 4
+          },
           "timer": null,
-          "state": "upcoming",
-          "outcome": null,
+          "state": "finished",
+          "outcome": "REG",
           "regScore": null,
           "otScore": null,
-          "regTotal": null
+          "regTotal": 6
         },
         {
           "id": 71180673,
@@ -2662,14 +2665,17 @@
             "over": 1.78,
             "under": 1.98
           },
-          "status": "upcoming",
-          "score": null,
+          "status": "finished",
+          "score": {
+            "home": 4,
+            "away": 3
+          },
           "timer": null,
-          "state": "upcoming",
-          "outcome": null,
+          "state": "finished",
+          "outcome": "SO",
           "regScore": null,
           "otScore": null,
-          "regTotal": null
+          "regTotal": 6
         },
         {
           "id": 71180750,
@@ -2681,14 +2687,17 @@
             "over": 1.9,
             "under": 1.85
           },
-          "status": "upcoming",
-          "score": null,
+          "status": "finished",
+          "score": {
+            "home": 1,
+            "away": 4
+          },
           "timer": null,
-          "state": "upcoming",
-          "outcome": null,
+          "state": "finished",
+          "outcome": "REG",
           "regScore": null,
           "otScore": null,
-          "regTotal": null
+          "regTotal": 5
         },
         {
           "id": 71180781,
@@ -2700,14 +2709,17 @@
             "over": 1.8,
             "under": 1.95
           },
-          "status": "upcoming",
-          "score": null,
+          "status": "finished",
+          "score": {
+            "home": 3,
+            "away": 1
+          },
           "timer": null,
-          "state": "upcoming",
-          "outcome": null,
+          "state": "finished",
+          "outcome": "REG",
           "regScore": null,
           "otScore": null,
-          "regTotal": null
+          "regTotal": 4
         },
         {
           "id": 71180834,
@@ -2719,14 +2731,17 @@
             "over": 1.9,
             "under": 1.85
           },
-          "status": "upcoming",
-          "score": null,
+          "status": "finished",
+          "score": {
+            "home": 3,
+            "away": 2
+          },
           "timer": null,
-          "state": "upcoming",
-          "outcome": null,
+          "state": "finished",
+          "outcome": "REG",
           "regScore": null,
           "otScore": null,
-          "regTotal": null
+          "regTotal": 5
         }
       ],
       "totals": [
@@ -2774,7 +2789,7 @@
         }
       ],
       "createdAt": "2026-12-30T09:32:26.067Z",
-      "updatedAt": "2026-12-30T20:12:50.308Z",
+      "updatedAt": "2026-12-30T20:23:50.907Z",
       "captured": true,
       "snapshots": [
         {
@@ -3088,6 +3103,333 @@
           "line": 30.5,
           "over": 1.9,
           "under": 1.8
+        }
+      },
+      "result": {
+        "actualTotal": 26,
+        "maxLine": 33.5,
+        "underOdds": 1.33,
+        "won": true,
+        "complete": true,
+        "rule": "reg+ot",
+        "resolvedAt": "2026-12-31T14:54:13.399Z"
+      },
+      "actualTotal": 26,
+      "results": [
+        {
+          "home": "Айлендерс",
+          "away": "Вашингтон",
+          "hs": 2,
+          "as": 4,
+          "outcome": "REG",
+          "regTotal": 6,
+          "regScore": null
+        },
+        {
+          "home": "Флорида",
+          "away": "Баффало",
+          "hs": 4,
+          "as": 3,
+          "outcome": "SO",
+          "regTotal": 6,
+          "regScore": null
+        },
+        {
+          "home": "Бостон",
+          "away": "Эдмонтон",
+          "hs": 1,
+          "as": 4,
+          "outcome": "REG",
+          "regTotal": 5,
+          "regScore": null
+        },
+        {
+          "home": "Ванкувер",
+          "away": "Сиэтл",
+          "hs": 3,
+          "as": 1,
+          "outcome": "REG",
+          "regTotal": 4,
+          "regScore": null
+        },
+        {
+          "home": "Лос-Анджелес",
+          "away": "Торонто",
+          "hs": 3,
+          "as": 2,
+          "outcome": "REG",
+          "regTotal": 5,
+          "regScore": null
+        }
+      ]
+    },
+    "НХЛ|2026-12-31#71220452": {
+      "id": 71220452,
+      "league": "НХЛ",
+      "leagueFull": "НХЛ. Регулярный сезон",
+      "date": "2026-12-31",
+      "start": "2026-12-31T19:00:00.000Z",
+      "matchesCount": "8 матчей",
+      "matches": [
+        {
+          "id": 71180515,
+          "home": "Тампа-Бэй",
+          "away": "Монреаль",
+          "start": "2026-12-31T19:00:00.000Z",
+          "total": {
+            "line": "5.5",
+            "over": 1.95,
+            "under": 1.85
+          },
+          "status": "upcoming",
+          "score": null,
+          "timer": null,
+          "state": "upcoming",
+          "outcome": null,
+          "regScore": null,
+          "otScore": null,
+          "regTotal": null
+        },
+        {
+          "id": 71187923,
+          "home": "Оттава",
+          "away": "Питтсбург",
+          "start": "2026-12-31T19:00:00.000Z",
+          "total": {
+            "line": "6",
+            "over": 1.9,
+            "under": 1.85
+          },
+          "status": "upcoming",
+          "score": null,
+          "timer": null,
+          "state": "upcoming",
+          "outcome": null,
+          "regScore": null,
+          "otScore": null,
+          "regTotal": null
+        },
+        {
+          "id": 71187941,
+          "home": "Детройт",
+          "away": "Каролина",
+          "start": "2026-12-31T19:00:00.000Z",
+          "total": {
+            "line": "6",
+            "over": 1.9,
+            "under": 1.85
+          },
+          "status": "upcoming",
+          "score": null,
+          "timer": null,
+          "state": "upcoming",
+          "outcome": null,
+          "regScore": null,
+          "otScore": null,
+          "regTotal": null
+        },
+        {
+          "id": 71187905,
+          "home": "Коламбус",
+          "away": "Вашингтон",
+          "start": "2026-12-31T19:00:00.000Z",
+          "total": {
+            "line": "6.5",
+            "over": 2,
+            "under": 1.8
+          },
+          "status": "upcoming",
+          "score": null,
+          "timer": null,
+          "state": "upcoming",
+          "outcome": null,
+          "regScore": null,
+          "otScore": null,
+          "regTotal": null
+        },
+        {
+          "id": 71187917,
+          "home": "Вегас",
+          "away": "Сент-Луис",
+          "start": "2026-12-31T20:00:00.000Z",
+          "total": {
+            "line": "6",
+            "over": 1.85,
+            "under": 1.9
+          },
+          "status": "upcoming",
+          "score": null,
+          "timer": null,
+          "state": "upcoming",
+          "outcome": null,
+          "regScore": null,
+          "otScore": null,
+          "regTotal": null
+        },
+        {
+          "id": 71180509,
+          "home": "Юта",
+          "away": "Колорадо",
+          "start": "2026-12-31T23:00:00.000Z",
+          "total": {
+            "line": "6",
+            "over": 1.95,
+            "under": 1.8
+          },
+          "status": "upcoming",
+          "score": null,
+          "timer": null,
+          "state": "upcoming",
+          "outcome": null,
+          "regScore": null,
+          "otScore": null,
+          "regTotal": null
+        },
+        {
+          "id": 71187947,
+          "home": "Калгари",
+          "away": "Виннипег",
+          "start": "2027-01-01T01:00:00.000Z",
+          "total": {
+            "line": "6",
+            "over": 1.95,
+            "under": 1.8
+          },
+          "status": "upcoming",
+          "score": null,
+          "timer": null,
+          "state": "upcoming",
+          "outcome": null,
+          "regScore": null,
+          "otScore": null,
+          "regTotal": null
+        },
+        {
+          "id": 71187954,
+          "home": "Даллас",
+          "away": "Рейнджерс",
+          "start": "2027-01-01T02:00:00.000Z",
+          "total": {
+            "line": "5.5",
+            "over": 1.8,
+            "under": 2
+          },
+          "status": "upcoming",
+          "score": null,
+          "timer": null,
+          "state": "upcoming",
+          "outcome": null,
+          "regScore": null,
+          "otScore": null,
+          "regTotal": null
+        }
+      ],
+      "totals": [
+        {
+          "line": "44.5",
+          "over": 1.38,
+          "under": 2.8,
+          "main": false
+        },
+        {
+          "line": "45.5",
+          "over": 1.48,
+          "under": 2.45,
+          "main": false
+        },
+        {
+          "line": "46.5",
+          "over": 1.62,
+          "under": 2.15,
+          "main": false
+        },
+        {
+          "line": "47.5",
+          "over": 1.8,
+          "under": 1.9,
+          "main": true
+        },
+        {
+          "line": "48.5",
+          "over": 2,
+          "under": 1.72,
+          "main": false
+        },
+        {
+          "line": "49.5",
+          "over": 2.25,
+          "under": 1.57,
+          "main": false
+        },
+        {
+          "line": "50.5",
+          "over": 2.55,
+          "under": 1.45,
+          "main": false
+        }
+      ],
+      "createdAt": "2026-12-31T14:54:13.178Z",
+      "updatedAt": "2026-12-31T15:01:50.120Z",
+      "captured": true,
+      "snapshots": [
+        {
+          "at": "2026-12-31T14:54:13.178Z",
+          "totals": [
+            {
+              "line": "44.5",
+              "over": 1.38,
+              "under": 2.8,
+              "main": false
+            },
+            {
+              "line": "45.5",
+              "over": 1.48,
+              "under": 2.45,
+              "main": false
+            },
+            {
+              "line": "46.5",
+              "over": 1.62,
+              "under": 2.15,
+              "main": false
+            },
+            {
+              "line": "47.5",
+              "over": 1.8,
+              "under": 1.9,
+              "main": true
+            },
+            {
+              "line": "48.5",
+              "over": 2,
+              "under": 1.72,
+              "main": false
+            },
+            {
+              "line": "49.5",
+              "over": 2.25,
+              "under": 1.57,
+              "main": false
+            },
+            {
+              "line": "50.5",
+              "over": 2.55,
+              "under": 1.45,
+              "main": false
+            }
+          ]
+        }
+      ],
+      "line": {
+        "max": {
+          "line": 50.5,
+          "over": 2.55,
+          "under": 1.45
+        },
+        "base": {
+          "line": 47.5,
+          "over": 1.8,
+          "under": 1.9
         }
       }
     }
